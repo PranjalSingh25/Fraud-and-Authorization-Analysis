@@ -1,0 +1,19 @@
+# Raw data is never committed: it is large and it carries PII in the Kaggle file.
+data/raw/*
+!data/raw/.gitkeep
+data/*.db
+data/*.db-journal
+data/*.db-wal
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local scratch
+scratch/
+*.log

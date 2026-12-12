@@ -1,0 +1,31 @@
+# Decisions and open questions
+
+A running log, in the spirit of a QA log: what was decided, why, and what is still open. Anything
+that changes a published number belongs here.
+
+| # | Decision | Why | Status |
+|---|---|---|---|
+| 1 | Use the Sparkov dataset, not ULB `creditcard.csv` | ULB features are anonymised PCA components; there is nothing to segment by merchant, hour or geography | Closed |
+| 2 | Define "authorization" as this project's own rule or model decision | The source has no approve/decline field. Calling it anything else would misrepresent the data | Closed |
+| 3 | Salted SHA-256 card id, 16 hex chars; drop name, street, city, zip, job, DOB, gender, coordinates | The raw file carries PII; a stable pseudonym keeps velocity features without keeping identity | Closed |
+| 4 | Compute home-to-merchant distance at load time, then discard coordinates | Distance is useful; precise home coordinates are a re-identification risk | Closed |
+| 5 | Keep the Kaggle date split: train file to 2020-06-30, test file from 2020-07-01 | It is already a time split, and random splits leak card behaviour across time | Closed |
+| 6 | Carve validation (2020-04-01 to 2020-06-30) out of the training file | Thresholds and model choices must be made without touching the test file | Closed |
+| 7 | Segment rankings restricted to segments with at least max(30, 0.1% of rows) transactions | A 2-transaction segment with one fraud is a 50% rate and says nothing | Closed |
+| 8 | Report PR AUC, recall at a fixed false-decline rate, and dollars; never accuracy | At a 0.5% base rate accuracy is dominated by the majority class | Closed |
+| 9 | Cost assumptions live in `config/params.yaml` and are labelled assumptions | The false-decline cost is not observable in this dataset; the reader must be able to change it | Open until Phase 4 sensitivity table |
+| 10 | Fraud loss = full amount, no recovery | Conservative and simple; real issuers recover some chargebacks | Open — revisit if a recovery assumption becomes defensible |
+| 11 | Benchmark segments against this portfolio, never against competitors | No competitor or peer data exists here | Closed |
+| 12 | Report both count and value shares per segment | A segment can hold few frauds but most of the dollars | Closed |
+
+## Open questions
+
+- Does the fraud rate level shift between the training file and the test file in a way that makes
+  a single threshold unsafe? Phase 1 computes both rates per segment; Phase 4 checks it on the
+  score distribution.
+- How much does the false-decline friction term move the optimal threshold? Answer due in the
+  Phase 4 sensitivity table.
+- Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
+  would need target encoding with a time-aware scheme.
+- Small states and rare categories: keep them in the benchmark with a minimum-size flag, or
+  suppress them? Current choice is to keep and flag, so the dashboard does not hide thin cells.

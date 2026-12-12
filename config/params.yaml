@@ -1,0 +1,98 @@
+# ---------------------------------------------------------------------------
+# Project parameters. Every number that a reader might disagree with lives here,
+# not buried in a script. Costs are ASSUMPTIONS, not observed values, and the
+# sensitivity table in Phase 4 varies them.
+# ---------------------------------------------------------------------------
+
+project:
+  name: fraud-authorization-analysis
+  currency: USD
+  data_note: >
+    Sparkov simulated credit-card transactions, distributed on Kaggle as
+    "Credit Card Transactions Fraud Detection Dataset" (kartik2112).
+    Synthetic. No real cardholder, merchant or issuer data is present.
+
+data:
+  raw_dir: data/raw
+  train_file: fraudTrain.csv
+  test_file: fraudTest.csv
+  db_path: data/fraud.db
+  table: transactions
+  # Salt for the card-id hash. Public on purpose: this is not a secret, it only
+  # stops the hash from matching one computed elsewhere. Change it to change ids.
+  hash_salt: fraud-auth-analysis-v1
+  expected_rows: 1852394        # 1,296,675 train + 555,719 test; verify on load
+  expected_date_range: ["2019-01-01", "2020-12-31"]
+
+# Time-based split. The Kaggle files are already split by date (~Jan 2019 to
+# Jun 2020, and Jul 2020 to Dec 2020). We keep that and carve a validation block
+# out of the training file, so the test file is touched exactly once.
+split:
+  train_file: train              # label stored in transactions.split
+  test_file: test
+  train_end: "2020-03-31"        # fit on or before this
+  valid_start: "2020-04-01"      # validate in this block
+  valid_end: "2020-06-30"
+  test_start: "2020-07-01"       # held out; never used for fitting or tuning
+
+# ---------------------------------------------------------------------------
+# Cost framework (Phase 2). All figures are illustrative assumptions.
+#   fraud loss        = amt * fraud_loss_share_of_amt * (1 - recovery_rate)
+#   false decline     = amt * false_decline_margin_pct + false_decline_friction
+# ---------------------------------------------------------------------------
+costs:
+  fraud_loss_share_of_amt: 1.0        # issuer bears the full amount
+  recovery_rate: 0.0                  # no chargeback recovery assumed
+  false_decline_margin_pct: 0.018     # lost interchange/margin on a good ticket
+  false_decline_friction_usd: 4.00    # support call + customer goodwill
+  notes: >
+    ASSUMPTION, not a measurement. The false-decline cost is deliberately larger
+    than lost margin: a wrongly declined customer may abandon the card. Phase 4
+    varies both terms and reports how far the optimal threshold moves.
+
+# ---------------------------------------------------------------------------
+# Decision thresholds. rule_* belong to the Phase 2 baseline; model_threshold is
+# chosen on validation in Phase 4, never on the test file.
+# ---------------------------------------------------------------------------
+decisions:
+  rule_amount_usd: 220
+  rule_night_start_hour: 22
+  rule_night_end_hour: 5
+  rule_high_risk_categories:
+    - shopping_net
+    - misc_net
+    - grocery_pos
+  model_threshold: 0.50
+  target_false_decline_rate: 0.01
+
+# ---------------------------------------------------------------------------
+# Modelling (Phase 3).
+# ---------------------------------------------------------------------------
+model:
+  features:
+    - log_amt
+    - amt_ratio_prior_avg
+    - txn_last_1h
+    - txn_last_24h
+    - spend_last_24h
+    - secs_since_last
+    - merch_km_from_home
+    - hour
+    - dow
+    - is_night
+    - category
+    - city_size_band
+    - age
+  random_state: 42
+  max_iter: 200
+  learning_rate: 0.08
+  max_leaf_nodes: 31
+
+# ---------------------------------------------------------------------------
+# Reporting.
+# ---------------------------------------------------------------------------
+report:
+  figures_dir: output/figures
+  tables_dir: output/tables
+  top_n: 10
+  dpi: 150

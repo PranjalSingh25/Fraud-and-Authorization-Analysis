@@ -1,0 +1,59 @@
+"""
+run_all.py: rebuild the database and every Phase 1 output.
+
+    python run_all.py                 # load, gate, report
+    python run_all.py --report-only   # skip the load (database already built)
+    python run_all.py --skip-checks   # NOT for published figures
+
+Stops at the first failing step. The data-quality gate is not optional: if a
+check returns rows, no figure is drawn.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+LOAD = ("load_data.py", "raw Kaggle CSVs -> data/fraud.db")
+CHECKS = ("checks.py", "data-quality gate (sql/05_checks.sql)")
+REPORT = ("report.py", "segments, figures and memo")
+
+
+def run(script: str, description: str) -> int:
+    print(f"\n=== {script} | {description} " + "=" * max(0, 46 - len(description)))
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / script)], cwd=ROOT).returncode
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-only", action="store_true",
+                        help="skip loading; use the existing data/fraud.db")
+    parser.add_argument("--skip-checks", action="store_true",
+                        help="skip the data-quality gate (do not use for published output)")
+    args = parser.parse_args()
+
+    steps = []
+    if not args.report_only:
+        steps.append(LOAD)
+    if not args.skip_checks:
+        steps.append(CHECKS)
+    steps.append(REPORT)
+
+    for script, description in steps:
+        code = run(script, description)
+        if code != 0:
+            print(f"\nPipeline stopped at {script} (exit {code}).")
+            return code
+
+    print("\nPipeline complete.")
+    print("  figures : output/figures/")
+    print("  tables  : output/tables/")
+    print("  memo    : output/memo.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,73 @@
+# Case study: fraud analytics and simulated authorization decisions
+
+*Draft — Phase 0. Sections marked **[after Phase N]** are filled from generated output, never
+from memory or from numbers typed by hand.*
+
+## 1. Context
+
+A card issuer sees about 5 frauds in every 1,000 transactions. The cost of missing one is the
+whole ticket; the cost of declining a good one is a lost margin plus customer friction. The
+business question is not "can we detect fraud" but "where is it concentrated, and what does a
+decline policy cost at the margin".
+
+**Data.** Sparkov simulated credit-card transactions, 1.85M rows, January 2019 to December 2020,
+distributed on Kaggle. Synthetic. No real cardholder or issuer data.
+
+**What this is not.** No real approve/decline field exists in the source. Authorization decisions
+here are computed by the project. There is no competitor dataset, so the peer question becomes a
+segment-versus-portfolio benchmark.
+
+## 2. Approach
+
+| Phase | Question | Output |
+|---|---|---|
+| 0 | Is the data clean and safe to use? | schema, hashed card id, SQL quality gate |
+| 1 | Where is fraud concentrated? | segment table, five figures, one-page memo |
+| 2 | What does a simple rule cost? | rule table, dollar confusion matrix |
+| 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines |
+| 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI |
+| 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
+| 6 | What would production work need? | drift, fairness, explainability, replay |
+
+## 3. Method decisions that matter
+
+- **Segment, don't classify, first.** With a 0.5% base rate, a segment table says more in one page
+  than a model does in a week. The model has to beat a baseline that a risk head can read.
+- **Split by time.** Card behaviour drifts; a random split lets the same card appear on both sides
+  and inflates every metric.
+- **Past-only features.** Every velocity feature ends at `1 PRECEDING`. A pytest checks that
+  changing a later transaction cannot change an earlier row's features.
+- **Dollars, not counts.** A rule that catches many small frauds and misses the large ones looks
+  good on a count-based confusion matrix and loses money.
+- **Assumptions in config.** Costs live in `config/params.yaml` and are varied in Phase 4.
+
+## 4. Findings
+
+**[after Phase 1]** Segment concentration, with the fraud rate, the share of fraud value and the
+segment's rank. One chart per finding.
+
+**[after Phase 2]** Rule baseline: approval rate, decline rate, fraud caught by count and value,
+false-decline rate, good customers declined per fraud caught, and the dollar confusion matrix.
+
+**[after Phase 3]** Model comparison on the held-out period: PR AUC, recall at 1% false declines,
+and net dollars against the rule baseline.
+
+**[after Phase 4]** Recommended threshold, expected net savings with a bootstrap interval, and a
+sensitivity table showing how the optimum moves with the cost assumptions.
+
+**[after Phase 5]** Segment benchmark and the dollar gap to the portfolio median, labelled an
+internal benchmark.
+
+## 5. What I would do next
+
+**[after Phase 5]** Two or three concrete next steps for a real issuer: data to collect (real
+authorization outcomes, chargeback linkage), monitoring to add, and the experiment design for a
+challenger model.
+
+## 6. Limitations
+
+- Synthetic fraud is easier than real fraud, and the generator's patterns are learnable.
+- False-decline cost is an assumption, not a measurement; the sensitivity table is the honest
+  answer to that.
+- No issuer decisions, no competitor data, no production deployment. All results are offline and
+  on simulated transactions.
