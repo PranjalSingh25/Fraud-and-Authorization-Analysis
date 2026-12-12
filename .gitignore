@@ -20,3 +20,6 @@ scratch/
 
 # Generated output is committed on purpose: reviewers should see the tables and
 # memo without running anything. Rebuild with run_all.py.
+
+# Personal career notes, kept locally and never published
+RESUME_POINTERS.md
