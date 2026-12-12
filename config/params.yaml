@@ -24,16 +24,17 @@ data:
   expected_rows: 1852394        # 1,296,675 train + 555,719 test; verify on load
   expected_date_range: ["2019-01-01", "2020-12-31"]
 
-# Time-based split. The Kaggle files are already split by date (~Jan 2019 to
-# Jun 2020, and Jul 2020 to Dec 2020). We keep that and carve a validation block
-# out of the training file, so the test file is touched exactly once.
+# Time-based split. The Kaggle files are already split by date: the training file
+# runs to 2020-06-21 12:13:37 and the test file starts 2020-06-21 12:14:25 (verified
+# on load, not taken from the dataset description). We keep that and carve a
+# validation block out of the training file, so the test file is touched once.
 split:
   train_file: train              # label stored in transactions.split
   test_file: test
   train_end: "2020-03-31"        # fit on or before this
-  valid_start: "2020-04-01"      # validate in this block
-  valid_end: "2020-06-30"
-  test_start: "2020-07-01"       # held out; never used for fitting or tuning
+  valid_start: "2020-04-01"      # validate in this block, inside the training file
+  valid_end: "2020-06-21"
+  test_start: "2020-06-21"       # held out; never used for fitting or tuning
 
 # ---------------------------------------------------------------------------
 # Cost framework (Phase 2). All figures are illustrative assumptions.

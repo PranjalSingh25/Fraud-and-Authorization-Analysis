@@ -54,6 +54,12 @@ SELECT
     ROUND(AVG(amt), 2)                                   AS avg_amt,
     ROUND(100.0 * SUM(CASE WHEN is_fraud = 1 THEN amt END)
                   / SUM(amt), 2)                         AS fraud_value_share_pct,
+    ROUND(100.0 * SUM(CASE WHEN split = 'train' THEN is_fraud END)
+                  / NULLIF(SUM(CASE WHEN split = 'train' THEN 1 END), 0), 3)
+                                                         AS train_rate_pct,
+    ROUND(100.0 * SUM(CASE WHEN split = 'test'  THEN is_fraud END)
+                  / NULLIF(SUM(CASE WHEN split = 'test'  THEN 1 END), 0), 3)
+                                                         AS test_rate_pct,
     MIN(ts)                                              AS min_ts,
     MAX(ts)                                              AS max_ts
 FROM transactions;
@@ -73,7 +79,7 @@ WITH long AS (
     SELECT 'city_size_band',          city_size_band,           is_fraud, amt, split, city_pop FROM v_txn
     UNION ALL
     SELECT 'period',                  CASE WHEN split = 'train' THEN 'train (2019-01 to 2020-06)'
-                                           ELSE 'test (2020-07 to 2020-12)' END,
+                                           ELSE 'test (2020-06-21 to 2020-12)' END,
                                       is_fraud, amt, split, city_pop FROM v_txn
 ),
 agg AS (

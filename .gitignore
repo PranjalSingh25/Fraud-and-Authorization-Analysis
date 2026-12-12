@@ -18,6 +18,5 @@ venv/
 scratch/
 *.log
 
-# Generated tables and memo: rebuilt by run_all.py, not source
-output/tables/
-output/memo.md
+# Generated output is committed on purpose: reviewers should see the tables and
+# memo without running anything. Rebuild with run_all.py.

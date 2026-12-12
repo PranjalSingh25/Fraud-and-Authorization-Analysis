@@ -17,12 +17,15 @@ that changes a published number belongs here.
 | 10 | Fraud loss = full amount, no recovery | Conservative and simple; real issuers recover some chargebacks | Open — revisit if a recovery assumption becomes defensible |
 | 11 | Benchmark segments against this portfolio, never against competitors | No competitor or peer data exists here | Closed |
 | 12 | Report both count and value shares per segment | A segment can hold few frauds but most of the dollars | Closed |
+| 13 | Rebuild `unix_time` from the calendar timestamp | The source epoch is 2,556?2,557 days off and drifts by a day; it disagrees with the timestamp on 421 cards, so window ordering built on it would interleave transactions wrongly. The offset is recorded in `load_audit` | Closed |
+| 14 | Split dates follow the data (2020-06-21 12:14), not the dataset description (July) | The training file ends at 12:13:37 and the test file starts at 12:14:25 on 2020-06-21; using July would mislabel three weeks of test rows | Closed |
+| 15 | Keep under-18 cardholders (1.18%) and fail only on impossible ages | They are a generator artifact, not a corrupt row; removing them would change the population and hide the quirk. They are documented and sit in the `<25` band | Closed |
 
 ## Open questions
 
-- Does the fraud rate level shift between the training file and the test file in a way that makes
-  a single threshold unsafe? Phase 1 computes both rates per segment; Phase 4 checks it on the
-  score distribution.
+- ~~Does the fraud rate level shift between the training file and the test file?~~ **Answered:**
+  0.579% in training, 0.386% in test (33% relative fall), while category rankings hold (r=1.00).
+  Phase 4 now has to show whether a validation-chosen threshold still transfers.
 - How much does the false-decline friction term move the optimal threshold? Answer due in the
   Phase 4 sensitivity table.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and

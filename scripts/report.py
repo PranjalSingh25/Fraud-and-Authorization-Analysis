@@ -75,6 +75,11 @@ def show(path: Path) -> str:
         return str(path)
 
 
+def pct_share(value: float) -> str:
+    """A share label that does not round a real slice down to zero."""
+    return "<1%" if 0 < value < 1 else f"{value:.0f}%"
+
+
 def save(fig: plt.Figure, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight", facecolor="white")
@@ -94,7 +99,7 @@ def chart_category(seg: pd.DataFrame, out: Path, top_n: int) -> None:
     bars = ax.barh(frame["segment"], frame["fraud_rate_pct"], color=NAVY, height=0.68)
     for bar, (_, row) in zip(bars, frame.iterrows()):
         ax.text(bar.get_width() + 0.05, bar.get_y() + bar.get_height() / 2,
-                f"{row['fraud_rate_pct']:.2f}%  ({row['share_of_fraud_value_pct']:.0f}% of fraud $)",
+                f"{row['fraud_rate_pct']:.2f}%  ({pct_share(row['share_of_fraud_value_pct'])} of fraud $)",
                 va="center", fontsize=8.5, color="#2b2f36")
     ax.set_xlabel("Fraud rate (% of transactions)")
     ax.set_title(f"Fraud rate by merchant category, top {top_n}")
@@ -125,6 +130,9 @@ def chart_hour(seg: pd.DataFrame, out: Path) -> None:
     ax.set_title("Fraud rate by hour of day")
     ax.grid(axis="y", alpha=0.6)
     ax.set_axisbelow(True)
+    # Draw the rate line above the twin-axis bars rather than behind them.
+    ax.set_zorder(ax2.get_zorder() + 1)
+    ax.patch.set_visible(False)
     peak = frame.loc[frame["fraud_rate_pct"].idxmax()]
     ax.annotate(f"peak {int(peak['hour']):02d}:00 ({peak['fraud_rate_pct']:.2f}%)",
                 xy=(peak["hour"], peak["fraud_rate_pct"]),
@@ -140,7 +148,7 @@ def chart_amount(seg: pd.DataFrame, out: Path) -> None:
     bars = ax.bar(frame["segment"], frame["fraud_rate_pct"], color=NAVY, width=0.62)
     for bar, (_, row) in zip(bars, frame.iterrows()):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.04,
-                f"{row['share_of_fraud_value_pct']:.0f}% of fraud $",
+                f"{pct_share(row['share_of_fraud_value_pct'])} of fraud $",
                 ha="center", fontsize=8.5, color="#2b2f36")
     ax.set_ylabel("Fraud rate (%)")
     ax.set_xlabel("Transaction amount band")
@@ -179,12 +187,17 @@ def chart_stability(seg: pd.DataFrame, out: Path, minimum: int) -> None:
     hi = max(frame["train_rate_pct"].max(), frame["test_rate_pct"].max()) * 1.16
     ax.plot([0, hi], [0, hi], color=GREY, ls="--", lw=1, label="No change")
     for _, row in frame.iterrows():
+        if max(row["train_rate_pct"], row["test_rate_pct"]) < 0.35:
+            continue
         ax.annotate(row["segment"], (row["train_rate_pct"], row["test_rate_pct"]),
                     textcoords="offset points", xytext=(4, 5), fontsize=8,
                     annotation_clip=False)
     ax.set_xlabel("Fraud rate in training period (%)")
     ax.set_ylabel("Fraud rate in test period (%)")
     ax.set_title("Category fraud rate: training period vs test period")
+    if (frame["test_rate_pct"] < frame["train_rate_pct"]).all():
+        ax.text(0.98, 0.03, "every category is below the line",
+                transform=ax.transAxes, ha="right", fontsize=8.5, color=GREY)
     ax.set_xlim(0, hi)
     ax.set_ylim(0, hi)
     ax.legend(frameon=False, loc="upper left")
@@ -222,15 +235,33 @@ def build_memo(seg: pd.DataFrame, portfolio: pd.Series, config: dict, out: Path)
 
     cat_value_top = top_cat["share_of_fraud_value_pct"].sum()
 
+    high = amt[amt["segment"].isin(["05 $250-500", "06 $500+"])]
+    high_n_share = 100 * high["n"].sum() / float(portfolio["n"])
+    high_value_share = high["share_of_fraud_value_pct"].sum()
+
+    night = dim(seg, "hour")
+    night = night[night["segment"].isin({"22", "23", "00", "01", "02", "03"})]
+    night_n_share = 100 * night["n"].sum() / float(portfolio["n"])
+    night_value_share = night["share_of_fraud_value_pct"].sum()
+
+    age_top = dim(seg, "age_band").sort_values("fraud_rate_pct", ascending=False).iloc[0]
+    city = dim(seg, "city_size_band")
+    city_lo, city_hi = city["fraud_rate_pct"].min(), city["fraud_rate_pct"].max()
+
+    train_rate = float(portfolio["train_rate_pct"])
+    test_rate = float(portfolio["test_rate_pct"])
+    level_change = 100 * (test_rate - train_rate) / train_rate
+
     lines = [
         "# Where fraud concentrates, and what to look at first",
         "",
-        "*One page, generated from `data/fraud.db` by `scripts/report.py`. Figures in "
+        "*One page, generated from `data/fraud.db` by `scripts/report.py`. The tables in "
         "`output/tables/` back every number below.*",
         "",
-        "**Synthetic data.** This memo analyses the Sparkov simulated card-transaction "
-        "dataset (1.85M transactions, 2019–2020). It is not real cardholder data and the "
-        "fraud labels are simulated.",
+        f"**Synthetic data.** This memo analyses {int(portfolio['n']):,} simulated card "
+        f"transactions from the Sparkov dataset ({portfolio['min_ts'][:10]} to "
+        f"{portfolio['max_ts'][:10]}). It is not real cardholder data and the fraud labels "
+        "are simulated.",
         "",
         "## Headline",
         "",
@@ -246,41 +277,54 @@ def build_memo(seg: pd.DataFrame, portfolio: pd.Series, config: dict, out: Path)
         f"{minimum:,} transactions) are "
         + ", ".join(f"{r.segment} ({r.fraud_rate_pct:.2f}%)" for r in top_cat.itertuples())
         + f". Together they hold {cat_value_top:.0f}% of all fraud value.",
-        f"- **Hour.** Fraud rate peaks at hours {sorted(worst_hours)} and is lowest at "
-        f"{int(best_hour['h']):02d}:00 ({best_hour['fraud_rate_pct']:.2f}%).",
-        f"- **Amount.** The highest-rate band is "
-        f"{amt.sort_values('fraud_rate_pct', ascending=False).iloc[0]['segment']} "
-        f"({amt.sort_values('fraud_rate_pct', ascending=False).iloc[0]['fraud_rate_pct']:.2f}%); "
-        f"the band holding most fraud dollars is "
-        f"{amt.sort_values('share_of_fraud_value_pct', ascending=False).iloc[0]['segment']} "
-        f"({amt.sort_values('share_of_fraud_value_pct', ascending=False).iloc[0]['share_of_fraud_value_pct']:.0f}%).",
+        "- **Hour.** Peak hours are "
+        + ", ".join(f"{int(r.h):02d}:00 ({r.fraud_rate_pct:.2f}%)"
+                    for r in hour.head(3).itertuples())
+        + f"; the quietest is {int(best_hour['h']):02d}:00 ({best_hour['fraud_rate_pct']:.2f}%). "
+        f"The six hours from 22:00 to 03:59 hold {night_n_share:.0f}% of transactions but "
+        f"{night_value_share:.0f}% of fraud value.",
+        f"- **Amount.** Transactions of $250 or more are {high_n_share:.1f}% of the book and "
+        f"{high_value_share:.0f}% of fraud value; $500+ alone carries "
+        f"{amt.set_index('segment').loc['06 $500+', 'share_of_fraud_value_pct']:.0f}%, at a "
+        f"{amt.set_index('segment').loc['06 $500+', 'fraud_rate_pct']:.1f}% fraud rate.",
         f"- **Geography.** {', '.join(r.segment for r in top_states.itertuples())} hold "
-        f"{top_states['share_of_fraud_value_pct'].sum():.0f}% of fraud value; rates are "
-        f"{', '.join(f'{r.fraud_rate_pct:.2f}%' for r in top_states.itertuples())}.",
+        f"{top_states['share_of_fraud_value_pct'].sum():.0f}% of fraud value, but their rates "
+        f"({', '.join(f'{r.fraud_rate_pct:.2f}%' for r in top_states.itertuples())}) sit close "
+        f"to the {overall:.2f}% portfolio rate. Tiny cells are excluded by the size floor; the "
+        f"100% states in `segments.csv` are single-digit counts.",
+        f"- **Age and city size are flat.** The highest age band is {age_top['segment'].split(' ', 1)[1]} at "
+        f"{age_top['fraud_rate_pct']:.2f}% ({age_top['fraud_rate_pct'] / overall:.1f}x the "
+        f"portfolio); city-size bands span {city_lo:.2f}-{city_hi:.2f}%.",
         "",
         "## Does the pattern hold out of sample?",
         "",
-        f"- Category fraud rates in the training period and the test period correlate at "
-        f"{stable_corr:.2f}; the largest absolute shift is {biggest_shift:.2f} percentage points.",
-        "- A stable ranking is not a stable level. The rate still has to be re-checked "
-        "before any threshold is transferred between periods.",
+        f"- The category ranking is stable (correlation {stable_corr:.2f}), but the level is "
+        f"not: the fraud rate is {train_rate:.3f}% in the training period and {test_rate:.3f}% "
+        f"in the test period, a {abs(level_change):.0f}% relative "
+        f"{'fall' if level_change < 0 else 'rise'}. The largest category "
+        f"shift is {biggest_shift:.2f} percentage points.",
+        "- Rankings transfer; levels do not. A threshold fitted on the training rate would "
+        "decline more of the test book than intended, which is why Phase 4 selects on "
+        "validation and reports on test.",
         "",
         "## What to look at first",
         "",
-        "1. Build the rule baseline around the categories and hours above — not around "
-        "the whole book, where the base rate is too low to act on.",
-        "2. Treat ticket size as the volume driver and category as the rate driver; a rule "
-        "that uses only one of them will misfire.",
-        "3. Before recommending any decline policy, quantify false declines: most "
-        "transactions are legitimate even inside the worst segment.",
+        f"1. Test an overnight rule first: 22:00-03:59 is {night_n_share:.0f}% of transactions "
+        f"and {night_value_share:.0f}% of fraud value.",
+        f"2. Size is the strongest single lever: $250+ is {high_n_share:.1f}% of transactions "
+        f"and {high_value_share:.0f}% of fraud value. A high-value rule catches most of the "
+        "money, so the question becomes what it costs in false declines.",
+        f"3. Category adds rate on top of that: {top_cat.iloc[0]['segment']} runs at "
+        f"{top_cat.iloc[0]['fraud_rate_pct']:.2f}% on an average "
+        f"{fmt_money(float(top_cat.iloc[0]['avg_amt']))} ticket.",
         "",
         "## Limitations",
         "",
         "- Synthetic data: fraud here is generated by a known process, so a model may find "
-        "it easier than real fraud.",
+        "it easier than real fraud. Amount bands are especially clean, which real fraud is not.",
         "- No issuer approve/decline record exists. Every authorization decision in this "
         "project is simulated.",
-        "- Segment counts for small states and rare categories are thin; the memo only "
+        f"- Segment counts for small states and rare categories are thin; the memo only "
         f"ranks segments with at least {minimum:,} transactions.",
         "",
     ]

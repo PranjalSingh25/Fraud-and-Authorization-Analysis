@@ -1,0 +1,2 @@
+n,frauds,fraud_rate_pct,fraud_amt,avg_amt,fraud_value_share_pct,train_rate_pct,test_rate_pct,min_ts,max_ts
+1852394,9651,0.521,5121413.29,70.06,3.95,0.579,0.386,2019-01-01 00:00:18,2020-12-31 23:59:34

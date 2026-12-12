@@ -1,0 +1,11 @@
+check,rows_returned,status
+duplicate_trans_num,0,pass
+amount_null,0,pass
+amount_not_positive,0,pass
+timestamp_out_of_range,0,pass
+fraud_flag_not_binary,0,pass
+card_id_missing,0,pass
+age_impossible,0,pass
+hour_out_of_range,0,pass
+split_values,0,pass
+split_date_disagreement,0,pass

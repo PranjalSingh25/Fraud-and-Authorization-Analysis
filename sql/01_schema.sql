@@ -36,5 +36,9 @@ CREATE TABLE load_audit (
     fraud_rows      INTEGER NOT NULL,
     min_ts          TEXT NOT NULL,
     max_ts          TEXT NOT NULL,
-    hashed_cards    INTEGER NOT NULL
+    hashed_cards    INTEGER NOT NULL,
+    -- How far the source unix_time sat from the calendar timestamp. The loader
+    -- rebuilds unix_time from ts, so this records what was changed, and why.
+    unix_offset_min_s INTEGER NOT NULL,
+    unix_offset_max_s INTEGER NOT NULL
 );

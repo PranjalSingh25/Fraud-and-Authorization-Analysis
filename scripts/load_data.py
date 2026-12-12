@@ -92,7 +92,8 @@ def read_source(path: Path) -> pd.DataFrame:
     return df
 
 
-def prepare(df: pd.DataFrame, split: str, salt: str, source_name: str) -> pd.DataFrame:
+def prepare(df: pd.DataFrame, split: str, salt: str,
+            source_name: str) -> tuple[pd.DataFrame, dict[str, int]]:
     df = df.copy()
 
     ts = pd.to_datetime(df["trans_date_trans_time"], format="%Y-%m-%d %H:%M:%S",
@@ -104,18 +105,24 @@ def prepare(df: pd.DataFrame, split: str, salt: str, source_name: str) -> pd.Dat
     dob = pd.to_datetime(df["dob"], format="%Y-%m-%d", errors="coerce")
     age = (ts - dob).dt.days / 365.25
 
-    # The source carries both a calendar timestamp and epoch seconds. They should
-    # agree; if they do not, the ordering features would be built on the wrong clock.
-    epoch_gap = (ts.astype("int64") // 10**9 - df["unix_time"]).abs()
-    if epoch_gap.median() > 3600:
-        print(f"  WARNING {source_name}: unix_time differs from the parsed timestamp "
-              f"(median {int(epoch_gap.median())}s). Ordering uses unix_time as given.")
+    # The source carries both a calendar timestamp and epoch seconds, but its
+    # unix_time is offset by seven years and drifts by a day, so ordering by it
+    # disagrees with calendar time on some cards. Rebuild the epoch from the
+    # timestamp, and record the source offset so the change is auditable.
+    ts_epoch = ts.astype("int64") // 10**9
+    source_offset = ts_epoch - df["unix_time"].astype("int64")
+    offset_min, offset_max = int(source_offset.min()), int(source_offset.max())
+    if max(abs(offset_min), abs(offset_max)) > 60:
+        print(f"  NOTE {source_name}: source unix_time is {offset_min / 86400:.0f} to "
+              f"{offset_max / 86400:.0f} days off the calendar timestamp; "
+              f"unix_time rebuilt from the timestamp.")
+    offsets = {"unix_offset_min_s": offset_min, "unix_offset_max_s": offset_max}
 
     out = pd.DataFrame({
         "trans_num": df["trans_num"].astype(str),
         "card_id": card_hash(df["cc_num"], salt),
         "ts": ts.dt.strftime("%Y-%m-%d %H:%M:%S"),
-        "unix_time": df["unix_time"].astype("int64"),
+        "unix_time": ts_epoch.astype("int64"),
         "amt": pd.to_numeric(df["amt"], errors="coerce"),
         "category": df["category"].astype(str),
         "merchant": df["merchant"].astype(str),
@@ -133,7 +140,7 @@ def prepare(df: pd.DataFrame, split: str, salt: str, source_name: str) -> pd.Dat
         dupes = int(out["trans_num"].duplicated().sum())
         sys.exit(f"{source_name}: {dupes} duplicate trans_num values inside one file.")
 
-    return out.drop(columns=[c for c in out.columns if c in PII_DROP])
+    return out.drop(columns=[c for c in out.columns if c in PII_DROP]), offsets
 
 
 def write_rows(conn: sqlite3.Connection, df: pd.DataFrame, chunk: int = 100_000) -> None:
@@ -166,11 +173,12 @@ def main() -> int:
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
     salt = data_cfg["hash_salt"]
-    frames = []
+    frames, loaded_offsets = [], []
     for path, split in ((train_path, "train"), (test_path, "test")):
         print(f"Reading {path} ...")
         raw = read_source(path)
-        prepared = prepare(raw, split, salt, path.name)
+        prepared, offsets = prepare(raw, split, salt, path.name)
+        loaded_offsets.append(offsets)
         print(f"  {len(prepared):,} rows, "
               f"{int(prepared['is_fraud'].sum()):,} fraud, "
               f"{prepared['ts'].min()} -> {prepared['ts'].max()}")
@@ -192,8 +200,10 @@ def main() -> int:
         conn.executescript((ROOT / "sql" / "01_schema.sql").read_text(encoding="utf-8"))
         write_rows(conn, combined)
         loaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        audit_rows = [
-            (
+        audit_rows = []
+        for (source_name, group), offsets in zip(
+                combined.groupby("source_file", sort=True), loaded_offsets):
+            audit_rows.append((
                 loaded_at,
                 source_name,
                 int(len(group)),
@@ -201,10 +211,11 @@ def main() -> int:
                 group["ts"].min(),
                 group["ts"].max(),
                 int(group["card_id"].nunique()),
-            )
-            for source_name, group in combined.groupby("source_file", sort=True)
-        ]
-        conn.executemany("INSERT INTO load_audit VALUES (?, ?, ?, ?, ?, ?, ?)", audit_rows)
+                offsets["unix_offset_min_s"],
+                offsets["unix_offset_max_s"],
+            ))
+        conn.executemany(
+            "INSERT INTO load_audit VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", audit_rows)
         conn.commit()
         conn.execute("ANALYZE")
     finally:

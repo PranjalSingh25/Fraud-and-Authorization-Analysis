@@ -21,9 +21,11 @@ def test_top_level_sections(params):
 def test_split_is_ordered_and_contiguous(params):
     split = params["split"]
     assert split["train_end"] < split["valid_start"]
-    assert split["valid_end"] < split["test_start"]
+    assert split["valid_end"] <= split["test_start"]
     assert split["train_end"] == "2020-03-31"
-    assert split["test_start"] == "2020-07-01"
+    # Observed boundary: the training file ends 2020-06-21 12:13, the test file
+    # starts 2020-06-21 12:14. The dataset description says July; the data wins.
+    assert split["test_start"] == "2020-06-21"
 
 
 def test_costs_are_declared_as_assumptions(params):
