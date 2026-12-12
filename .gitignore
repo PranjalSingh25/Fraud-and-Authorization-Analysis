@@ -17,3 +17,7 @@ venv/
 # Local scratch
 scratch/
 *.log
+
+# Generated tables and memo: rebuilt by run_all.py, not source
+output/tables/
+output/memo.md
