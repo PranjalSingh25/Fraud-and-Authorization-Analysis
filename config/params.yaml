@@ -52,17 +52,28 @@ costs:
     varies both terms and reports how far the optimal threshold moves.
 
 # ---------------------------------------------------------------------------
-# Decision thresholds. rule_* belong to the Phase 2 baseline; model_threshold is
-# chosen on validation in Phase 4, never on the test file.
+# Phase 2 rule baseline. Thresholds were checked on the validation block
+# (2020-04-01 to 2020-06-21) and frozen before the test file was scored.
+# The policy declines when R1, R2 or R3 fires.
 # ---------------------------------------------------------------------------
-decisions:
-  rule_amount_usd: 220
-  rule_night_start_hour: 22
-  rule_night_end_hour: 5
-  rule_high_risk_categories:
+rules:
+  version: rules-v1
+  amount_usd: 500                # R1: any transaction at or above this
+  night_start_hour: 22           # R2 window, inclusive
+  night_end_hour: 5              # R2 window, wraps past midnight
+  night_amount_usd: 250          # R2: night + amount floor
+  category_amount_usd: 250       # R3: high-risk category + amount floor
+  high_risk_categories:
     - shopping_net
     - misc_net
     - grocery_pos
+  # R4 (high-risk category AND night, no amount floor) exists in the decisions
+  # table but is not in the policy: on validation it added 18,698 declines for
+  # 0.3pp of extra fraud value, which loses money at the stated costs.
+  rejected_rules:
+    category_night: "Added declines without enough incremental fraud value; see docs/DECISIONS.md"
+
+decisions:
   model_threshold: 0.50
   target_false_decline_rate: 0.01
 

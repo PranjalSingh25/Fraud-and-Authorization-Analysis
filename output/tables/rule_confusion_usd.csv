@@ -1,0 +1,9 @@
+period,actual,decision,count,amount_usd,cost_usd
+validation,legit,approved,194472,11060620.8,0.0
+validation,legit,declined,3347,2362100.38,55905.81
+validation,fraud,approved,293,12961.64,12961.64
+validation,fraud,declined,870,606668.53,0.0
+test,legit,approved,544208,30866816.71,0.0
+test,legit,declined,9366,6562761.72,155593.71
+test,fraud,approved,575,25800.0,25800.0
+test,fraud,declined,1570,1107524.68,0.0

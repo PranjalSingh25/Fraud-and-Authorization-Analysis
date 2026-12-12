@@ -19,6 +19,9 @@ that changes a published number belongs here.
 | 12 | Report both count and value shares per segment | A segment can hold few frauds but most of the dollars | Closed |
 | 13 | Rebuild `unix_time` from the calendar timestamp | The source epoch is 2,556?2,557 days off and drifts by a day; it disagrees with the timestamp on 421 cards, so window ordering built on it would interleave transactions wrongly. The offset is recorded in `load_audit` | Closed |
 | 14 | Split dates follow the data (2020-06-21 12:14), not the dataset description (July) | The training file ends at 12:13:37 and the test file starts at 12:14:25 on 2020-06-21; using July would mislabel three weeks of test rows | Closed |
+| 16 | Score each rule separately, then form the policy from the rules that pay for themselves | A combined policy that includes every rule hides which one is losing money. R4 was dropped on this basis | Closed |
+| 17 | Reject R4 (category AND night, no amount floor) | On validation it declined 18,698 transactions (9.4% of the block) for 0.3pp of extra fraud value, and its net benefit was lower than R2 alone | Closed |
+| 18 | Fix rule thresholds on validation before scoring the test file | Choosing thresholds on test would make the reported baseline optimistic; validation and test are compared in `rule_performance.csv` | Closed |
 | 15 | Keep under-18 cardholders (1.18%) and fail only on impossible ages | They are a generator artifact, not a corrupt row; removing them would change the population and hide the quirk. They are documented and sit in the `<25` band | Closed |
 
 ## Open questions

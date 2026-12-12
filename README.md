@@ -7,9 +7,9 @@ approve/decline field, so every authorization decision is one this project simul
 rule or a model score. A legitimate transaction that gets declined is a false decline; a fraud that
 gets approved is a missed fraud.
 
-Phase 1 is complete: 1,852,394 transactions loaded and checked, five findings below, a one-page
-memo in [`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 2, the
-rule baseline, is next.
+Phase 2 is complete: 1,852,394 transactions loaded and checked, five segment findings, a four-rule
+baseline scored on the held-out period, a one-page memo in [`output/memo.md`](output/memo.md), and
+one command that rebuilds everything. Phase 3, the leakage-safe model, is next.
 
 ## The question
 
@@ -109,10 +109,53 @@ relative drop.
 Phase 4 chooses a threshold on validation and reports on test for that reason. A threshold tuned to
 the training rate would decline more of the test book than intended.
 
+## Phase 2: what a simple rule costs
+
+The baseline is four rules a risk analyst could explain in a meeting. Each one is scored on its
+own, and the policy declines when R1, R2 or R3 fires. Thresholds were checked on the validation
+block (2020-04-01 to 2020-06-21) and frozen before the test file was scored.
+
+| Rule | Declines | Fraud caught, count | Fraud caught, value | False declines | Good per fraud | Net savings |
+|---|---|---|---|---|---|---|
+| R1 amount >= $500 | 6,078 (1.09%) | 48.3% | 82.8% | 5,042 (0.91%) | 4.87 | $826,781 |
+| R2 night & amount >= $250 | 5,253 (0.94%) | 63.8% | 84.0% | 3,885 (0.70%) | 2.84 | $898,238 |
+| R3 category & amount >= $250 | 5,951 (1.07%) | 58.5% | 76.7% | 4,696 (0.85%) | 3.74 | $801,759 |
+| Policy: R1 or R2 or R3 | 10,936 (1.97%) | 73.2% | 97.7% | 9,366 (1.69%) | 5.97 | $951,931 |
+
+![Rule tradeoff and net savings](output/figures/fig6_rule_tradeoff.png)
+
+The fourth rule (high-risk category and night, with no amount floor) is stored in the decisions
+table and left out of the policy. It declines 9.28% of the book for 65.8% of fraud value and
+$459,588 of net benefit, which is not worth 51,552 declined transactions.
+
+The confusion matrix in dollars for the policy on the test period:
+
+| Actual | Declined | Approved |
+|---|---|---|
+| Fraud | 1,570 transactions, $1,107,525 caught | 575 transactions, $25,800 missed |
+| Legitimate | 9,366 transactions, $6,562,762; false-decline cost $155,594 | 544,208 transactions, $30,866,817 |
+
+The cost assumptions behind that table:
+
+| Term | Value | Note |
+|---|---|---|
+| Fraud loss | 100% of the amount | the issuer bears the whole ticket; no chargeback recovery |
+| False decline | 1.8% of the amount plus $4.00 | lost margin plus support and goodwill cost |
+
+Phase 4 varies both terms and shows how far the answer moves. Under these values the policy is
+worth $951,931 on the test period against doing nothing, which is a projection rather than money
+saved. On validation the same policy declined 2.12% of transactions, caught 74.8% of frauds by
+count and 97.9% by value, and cost $550,763 net, so the test result is not a lucky cut.
+
+The policy still declines 9,366 legitimate transactions and lets 575 frauds through. Phase 3 has
+to catch those frauds without adding to the false declines.
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
   validation (2020-04-01 to 2020-06-21), and the test file is held out.
+- Rule thresholds and the choice of rules were settled on validation. The test file was scored
+  once, after the policy was fixed.
 - Only segments with at least 1,852 transactions (0.1% of the book) are ranked, so a
   nine-transaction state cannot top a table.
 - Every segment carries its fraud rate, its share of fraud count and its share of fraud value. A
@@ -129,12 +172,14 @@ the training rate would decline more of the test book than intended.
 | `config/params.yaml` | Costs, thresholds, split dates and model settings |
 | `sql/01_schema.sql` | Table and index definitions |
 | `sql/02_segments.sql` | Segment views and the `segments` / `portfolio` tables |
+| `sql/04_decisions.sql` | Rule-decision table, one row per transaction |
 | `sql/05_checks.sql` | Data-quality checks; every query must return zero rows |
 | `scripts/load_data.py` | Raw CSVs to SQLite: hashing, PII removal, clock repair, distance |
 | `scripts/checks.py` | Runs the SQL gate and stops on any defect |
+| `scripts/rules.py` | Applies the rule decisions and scores them in dollars |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
-| `tests/` | 22 pytest cases: schema, hashing, split dates, gate failures, segment arithmetic |
-| `output/` | Generated tables, five figures, memo and `headline_findings.csv` |
+| `tests/` | 29 pytest cases: schema, hashing, split dates, gate failures, segment and rule arithmetic |
+| `output/` | Generated tables, six figures, memo and `headline_findings.csv` |
 | `run_all.py` | One command: load, check, report |
 
 ## Reproduce
@@ -160,5 +205,5 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
 
 ## Roadmap
 
-Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline. Phase 3 model. Phase 4 threshold and
-cost. Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.
+Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model. Phase 4
+threshold and cost. Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.

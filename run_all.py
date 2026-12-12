@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 LOAD = ("load_data.py", "raw Kaggle CSVs -> data/fraud.db")
 CHECKS = ("checks.py", "data-quality gate (sql/05_checks.sql)")
+RULES = ("rules.py", "rule decisions and dollar confusion matrix")
 REPORT = ("report.py", "segments, figures and memo")
 
 
@@ -40,6 +41,7 @@ def main() -> int:
         steps.append(LOAD)
     if not args.skip_checks:
         steps.append(CHECKS)
+    steps.append(RULES)
     steps.append(REPORT)
 
     for script, description in steps:
@@ -52,6 +54,7 @@ def main() -> int:
     print("  figures : output/figures/")
     print("  tables  : output/tables/")
     print("  memo    : output/memo.md")
+    print("  rules   : output/tables/rule_performance.csv")
     return 0
 
 

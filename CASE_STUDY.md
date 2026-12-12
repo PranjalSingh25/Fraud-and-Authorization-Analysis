@@ -23,7 +23,7 @@ segment-versus-portfolio benchmark.
 |---|---|---|
 | 0 | Is the data clean and safe to use? | schema, hashed card id, SQL quality gate |
 | 1 | Where is fraud concentrated? | segment table, five figures, one-page memo |
-| 2 | What does a simple rule cost? | rule table, dollar confusion matrix |
+| 2 | What does a simple rule cost? | rule table, dollar confusion matrix (done) |
 | 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines |
 | 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI |
 | 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
@@ -46,8 +46,12 @@ segment-versus-portfolio benchmark.
 **[after Phase 1]** Segment concentration, with the fraud rate, the share of fraud value and the
 segment's rank. One chart per finding.
 
-**[after Phase 2]** Rule baseline: approval rate, decline rate, fraud caught by count and value,
-false-decline rate, good customers declined per fraud caught, and the dollar confusion matrix.
+**Phase 2.** Three rules (amount >= $500; night and amount >= $250; high-risk category and amount
+>= $250) declined 1.97% of the test book, caught 73.2% of frauds and 97.7% of fraud value, and
+produced 9,366 false declines (1.69% of legitimate transactions, 5.97 good customers per fraud
+caught). Under stated cost assumptions the policy is worth $951,931 on the test period against
+doing nothing. A fourth rule that skipped the amount floor was rejected on validation because it
+declined 9.3% of the book for little extra capture.
 
 **[after Phase 3]** Model comparison on the held-out period: PR AUC, recall at 1% false declines,
 and net dollars against the rule baseline.
