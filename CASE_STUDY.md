@@ -108,6 +108,12 @@ false declines, with a decision hash over the full test book. A changed record e
 version and the earlier one is marked superseded; a rollback reactivates the old record. That makes
 a past decline answerable with a named version instead of a rerun of today's code.
 
+**Phase 6, dashboard filters.** The single offline HTML file now carries the Phase 6 pages beside the
+benchmark. A reader can search the segment table, set a minimum excess and a size floor, switch the
+fairness view between the two policies and move its line, and step through drift by month. The rows
+hold their data as attributes, so the filters only hide and sort them. Every table is in the file
+before the script runs, and the file keeps its no-network rule.
+
 ## 5. What I would do next
 
 For a real issuer the first task is to join authorization outcomes and chargeback linkage to the

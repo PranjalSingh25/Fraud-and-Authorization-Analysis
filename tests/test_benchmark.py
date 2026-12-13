@@ -9,6 +9,7 @@ file is self-contained: no network references, no missing placeholders.
 from __future__ import annotations
 
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -23,9 +24,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def phase5(model_ready, tmp_path_factory):
-    db, _ = model_ready
+    db, model_out = model_ready
     out = tmp_path_factory.mktemp("phase5")
-    for script in ("report.py", "benchmark.py", "threshold.py"):
+    (out / "tables").mkdir(parents=True, exist_ok=True)
+    shutil.copy(model_out / "tables" / "model_performance.csv", out / "tables")
+    for script in ("report.py", "benchmark.py", "threshold.py", "drift.py",
+                   "fairness.py", "replay.py"):
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,

@@ -292,6 +292,12 @@ suggested page and the rules that keep the numbers honest. No `.pbix` is committ
 that only Power BI Desktop can write could not be checked before publishing. The benchmark also
 writes a short memo, [`output/benchmark_memo.md`](output/benchmark_memo.md).
 
+The dashboard pages carry live filters, all in the same file. The segment explorer searches by name,
+sets a minimum excess, sorts by excess, fraud rate, lift or name, and hides thin segments until the
+size box is unchecked. The fairness page switches policy and dimension, and its line control hides
+groups below a chosen index. The drift page switches month. A short script reads row attributes, so
+nothing is fetched and the tables still render when scripting is off.
+
 ## Phase 6: monitoring and controls
 
 Phases 1 to 5 are a one-time study. Phase 6 adds the checks that keep a policy honest once it is
@@ -461,6 +467,9 @@ an adverse-action notice.
   digests, so the record is small enough to read in a diff.
 - Replay reads `model_scores` and applies the policy in pandas. It does not rescore the model, so a
   score change would show up as a different decision hash without the replay explaining why.
+- The dashboard filters read attributes on the rendered rows (`data-dimension`, `data-excess`,
+  `data-index`, `data-month`) and only change visibility and order. The tables are complete in the
+  HTML before any script runs, so a reader without scripting still gets every number.
 
 ## Repository
 
@@ -485,9 +494,9 @@ an adverse-action notice.
 | `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
 | `scripts/explain.py` | Permutation importance by reason family and reason codes for declines |
 | `scripts/replay.py` | Frozen policy records, decision replay and an append-only registry |
-| `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
+| `scripts/dashboard.py` | Builds the self-contained HTML dashboard with live filters |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 81 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation and replay arithmetic |
+| `tests/` | 86 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation, replay and dashboard tests |
 | `output/` | Generated tables, thirteen figures, six memos and `headline_findings.csv` |
 | `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, dashboard |
 
@@ -536,10 +545,13 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   storage, and nothing prevents a hand edit. A real audit trail needs a write-once store.
 - Replay proves the decision layer is reproducible from the stored scores. It does not prove the
   model artefact is available or that a refit would land on the same scores.
+- The dashboard filters are a reading aid. They do not recompute a metric, and the fairness selector
+  changes the table while the chart below stays on the combined policy.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
 monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes
-(done), decision replay and versioning (done), interactive filters and merchant encoding remaining.
+(done), decision replay and versioning (done), interactive dashboard filters (done), merchant
+encoding remaining.

@@ -46,6 +46,9 @@ that changes a published number belongs here.
 | 39 | Freeze each policy as a record with threshold, floor, costs, model name and feature hash, and give it a version label | A decision is only auditable if the policy can be named. The fingerprint covers the inputs a reviewer would change, so a different threshold or cost is visibly a different record rather than an unmarked rerun | Closed |
 | 40 | Keep the policy registry append-only and let a rollback reactivate the old record | Overwriting the record would erase what the earlier policy did. Reactivating a known fingerprint keeps one row per real policy and still lets the team go back | Closed |
 | 41 | Replay from stored scores and reconcile to the Phase 4 summary before writing the audit | Recomputing every decision is the check that matters for a decision layer. Rescoring the model would turn the page into a second model run and blur what failed when a number moves | Closed |
+| 42 | Filter the dashboard in the page with plain scripts instead of shipping a server or a second data file | The project already insists on one offline file. Rendering every row and letting the script hide and sort keeps the tables readable without JavaScript and avoids a fetch that would break the offline rule | Closed |
+| 43 | Put drift, fairness and replay on the dashboard as sections with their own controls | Phase 6 findings were only in memos. The same tables are now visible beside the benchmark, and the reader can change policy, dimension, line and month without rerunning a script | Closed |
+| 44 | Keep the fairness chart on the combined policy when the table selector changes | The chart is a single generated image of the headline policy. Making it follow the selector would need a second image for no new information, and the caption says which policy the image shows | Closed |
 
 ## Open questions
 
@@ -72,6 +75,10 @@ that changes a published number belongs here.
   and 1.22. Four states pass 1.25 on the point estimate (NH, WY, CO, ID), and every one of their
   intervals reaches below it. The under-25 band carries the lightest burden, and removing the
   under-18 rows does not change that.
+- ~~Should the dashboard become interactive, and where do the Phase 6 checks appear?~~ **Answered:** the
+  segment, fairness and drift pages filter in the page with no fetch, the Phase 6 checks have their
+  own dashboard sections, and the fairness chart stays on the headline policy while the table follows
+  the selector.
 - ~~Can a past decline be replayed from a named policy version?~~ **Answered:** three policy records
   replay byte-for-byte from `model_scores`, and each matches the Phase 4 summary (largest gap $0.00
   on net savings, count gaps zero). A changed threshold or cost gets a new version; a rollback

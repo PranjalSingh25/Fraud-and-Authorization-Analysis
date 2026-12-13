@@ -1,11 +1,14 @@
 """
-dashboard.py: Phase 5 dashboard.
+dashboard.py: Phase 5 and Phase 6 dashboard.
 
     python scripts/dashboard.py
 
 Builds a single self-contained HTML file from the generated tables. No CDN, no
 fetch calls, so it opens offline from the repository. Images are embedded as
-base64. The same tables can feed Power BI; see dashboard/powerbi/README.md.
+base64. Filters run in the page: the segment explorer searches, sorts and hides
+thin segments, the fairness page switches policy and dimension, and the drift
+page switches month. The same tables can feed Power BI; see
+dashboard/powerbi/README.md.
 
 Output
   dashboard/fraud_dashboard.html
@@ -26,6 +29,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DIMENSION_ORDER = ["category", "state", "hour", "amt_band", "time_band",
                    "age_band", "city_size_band"]
 
+FAIRNESS_ORDER = ["age_band", "city_size_band", "state"]
+
+POLICY_LABELS = {"combined": "Combined", "model_cost_optimal": "Model, cost-optimal"}
+
 SCENARIO_LABELS = {
     "base": "Base",
     "low_friction": "Low friction",
@@ -34,6 +41,9 @@ SCENARIO_LABELS = {
     "recovery_50": "Recovery 50%",
     "half_liability": "Half liability",
 }
+
+DRIFT_WARNING = 0.10
+DRIFT_DRIFT = 0.25
 
 
 def show(path: Path) -> str:
@@ -70,6 +80,10 @@ def corr(value: float) -> str:
     return f"{value:.2f}"
 
 
+def num(value) -> str:
+    return f"{value:.4f}"
+
+
 def table(headers: list[str], rows: list[list[str]], classes: str = "") -> str:
     head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
     body = "".join("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>"
@@ -88,8 +102,10 @@ def image(path: Path, alt: str) -> str:
 
 def load(out: Path) -> dict[str, pd.DataFrame]:
     tables = out / "tables"
-    names = ["portfolio", "benchmark_priority", "benchmark_summary",
-             "phase4_summary", "cost_sensitivity"]
+    names = ["portfolio", "benchmark_summary", "benchmark_segments",
+             "phase4_summary", "cost_sensitivity", "drift_monthly",
+             "drift_features", "fairness_summary", "fairness_segments",
+             "replay_audit"]
     frames = {}
     for name in names:
         path = tables / f"{name}.csv"
@@ -102,12 +118,14 @@ def load(out: Path) -> dict[str, pd.DataFrame]:
 def kpis(frames: dict[str, pd.DataFrame]) -> str:
     portfolio = frames["portfolio"].iloc[0]
     policy = frames["phase4_summary"].set_index("policy").loc["combined"]
+    drift = frames["drift_monthly"]
+    flagged = int((drift["status"] != "stable").sum())
     cards = [
         ("Transactions", f"{int(portfolio['n']):,}"),
         ("Fraud rate", pct(portfolio["fraud_rate_pct"], 3)),
         ("Fraud value", money(portfolio["fraud_amt"])),
         ("Combined policy net", money(policy["test_net_savings_usd"])),
-        ("Fraud value caught", pct(policy["test_fraud_value_caught_pct"], 1)),
+        ("Drift-flagged months", f"{flagged} of {len(drift)}"),
     ]
     return "".join(
         f'<div class="kpi"><div class="kpi-value">{value}</div>'
@@ -115,9 +133,9 @@ def kpis(frames: dict[str, pd.DataFrame]) -> str:
         for label, value in cards)
 
 
-def benchmark_tabs(frames: dict[str, pd.DataFrame]) -> str:
-    priority = frames["benchmark_priority"]
+def segment_explorer(frames: dict[str, pd.DataFrame]) -> str:
     summary = frames["benchmark_summary"].set_index("dimension")
+    segments = frames["benchmark_segments"]
     dimensions = [d for d in DIMENSION_ORDER if d in set(summary.index)]
     dimensions += [d for d in summary.index if d not in dimensions]
     buttons, panels = [], []
@@ -125,15 +143,27 @@ def benchmark_tabs(frames: dict[str, pd.DataFrame]) -> str:
         label = summary.loc[dimension, "dimension_label"]
         active = " active" if index == 0 else ""
         buttons.append(
-            f'<button class="tab{active}" data-target="panel-{dimension}">{html.escape(label)}</button>')
-        part = priority[priority["dimension"] == dimension]
-        rows = [
-            [html.escape(str(r["segment"])), f"{int(r['transactions']):,}",
-             pct(r["fraud_rate_pct"]), f"{r['lift']:.1f}x",
-             money(r["annual_excess_usd"]),
-             pct(r["share_of_positive_excess_pct"], 0)]
-            for _, r in part.iterrows()
-        ]
+            f'<button class="tab{active}" data-group="segment" '
+            f'data-target="panel-{dimension}">{html.escape(label)}</button>')
+        part = segments[segments["dimension"] == dimension]
+        rows = []
+        for _, row in part.sort_values("annual_excess_usd", ascending=False).iterrows():
+            qualified = bool(row["size_ok"])
+            rows.append(
+                f'<tr data-dimension="{dimension}" '
+                f'data-segment="{html.escape(segment_list(row["segment"]))}" '
+                f'data-excess="{row["annual_excess_usd"]:.2f}" '
+                f'data-rate="{row["fraud_rate_pct"]:.4f}" '
+                f'data-lift="{row["lift"]:.4f}" '
+                f'data-sizeok="{qualified}"'
+                + (' class="size-no"' if not qualified else "") + ">"
+                + f'<td>{html.escape(segment_list(row["segment"]))}</td>'
+                + f'<td>{int(row["n"]):,}</td>'
+                + f'<td>{pct(row["fraud_rate_pct"])}</td>'
+                + f'<td>{row["lift"]:.2f}x</td>'
+                + f'<td>{money(row["annual_excess_usd"])}</td>'
+                + f'<td>{"yes" if qualified else "thin"}</td>'
+                + "</tr>")
         gaps = summary.loc[dimension]
         note = (f"{int(gaps['positive_segments'])} of {int(gaps['size_ok_segments'])} "
                 f"segments sit above the portfolio rate. Train/test rank correlation "
@@ -141,16 +171,29 @@ def benchmark_tabs(frames: dict[str, pd.DataFrame]) -> str:
                     gaps["train_test_rank_corr"]) else
                 f"{int(gaps['positive_segments'])} of {int(gaps['size_ok_segments'])} "
                 f"segments sit above the portfolio rate.")
-        body = (table(["Segment", "Transactions", "Fraud rate", "Lift",
-                       "Excess per year", "Share of gap"], rows)
-                if rows else
-                '<p class="muted">No segment in this dimension sits above the portfolio '
-                'rate once the size floor is applied.</p>')
+        body = (f'<table class="seg-table"><thead><tr><th>Segment</th><th>Transactions</th>'
+                f'<th>Fraud rate</th><th>Lift</th><th>Excess per year</th>'
+                f'<th>Size floor</th></tr></thead><tbody>{"".join(rows)}</tbody></table>')
         panels.append(
-            f'<div class="tab-panel{active}" id="panel-{dimension}">'
+            f'<div class="tab-panel{active}" data-group="segment" id="panel-{dimension}">'
             + body
-            + f'<p class="muted">{html.escape(note)}</p></div>')
-    return ("<div class=\"tabs\">" + "".join(buttons) + "</div>"
+            + f'<p class="muted">{html.escape(note)}</p>'
+            + f'<p class="muted seg-count">Showing all {len(rows)} segments.</p></div>')
+    toolbar = (
+        '<div class="toolbar">'
+        '<label>Search <input id="segment-search" type="search" '
+        'placeholder="segment name"></label>'
+        '<label>Minimum excess a year <input id="segment-min" type="number" '
+        'value="0" min="0" step="1000"></label>'
+        '<label>Sort <select id="segment-sort">'
+        '<option value="excess">Excess, high to low</option>'
+        '<option value="rate">Fraud rate, high to low</option>'
+        '<option value="lift">Lift, high to low</option>'
+        '<option value="name">Segment name</option></select></label>'
+        '<label class="check"><input id="segment-size" type="checkbox" checked> '
+        'Size-qualified only</label>'
+        "</div>")
+    return (toolbar + '<div class="tabs" data-group="segment">' + "".join(buttons) + "</div>"
             + "".join(panels))
 
 
@@ -194,12 +237,121 @@ def sensitivity_table(frames: dict[str, pd.DataFrame]) -> str:
     return table(["Cost scenario"] + list(labels.values()), rows)
 
 
+def drift_panel(frames: dict[str, pd.DataFrame]) -> str:
+    monthly = frames["drift_monthly"]
+    features = frames["drift_features"]
+    options = "".join(
+        f'<option value="{row.month}">{row.month}'
+        f'{"" if row.status == "stable" else " (" + row.status + ")"}</option>'
+        for row in monthly.itertuples())
+    panels = []
+    for index, row in enumerate(monthly.itertuples()):
+        active = " active" if index == 0 else ""
+        part = features[features["month"] == row.month].sort_values("psi", ascending=False)
+        rows = []
+        for feature in part.itertuples():
+            status = ("drift" if feature.psi >= DRIFT_DRIFT else
+                      "warning" if feature.psi >= DRIFT_WARNING else "stable")
+            rows.append([html.escape(str(feature.feature)), num(feature.psi),
+                         f'<span class="badge {status}">{status}</span>'])
+        badge = ("drift" if row.status == "drift" else
+                 "warning" if row.status == "warning" else "stable")
+        panels.append(
+            f'<div class="drift-panel{active}" data-month="{row.month}">'
+            f'<p><strong>{row.month}</strong> '
+            f'<span class="badge {badge}">{row.status}</span> '
+            f'<span class="muted">{int(row.rows):,} rows, score PSI {num(row.score_psi)}, '
+            f'worst feature {html.escape(str(row.feature_at_max))} at '
+            f'{num(row.max_feature_psi)}, recall {pct(row.fraud_caught_pct, 1)}</span></p>'
+            + table(["Feature", "PSI", "Status"], rows)
+            + "</div>")
+    return ('<div class="toolbar"><label>Month <select id="drift-month">'
+            + options + "</select></label></div>" + "".join(panels))
+
+
+def fairness_panel(frames: dict[str, pd.DataFrame]) -> str:
+    segments = frames["fairness_segments"]
+    summary = frames["fairness_summary"].set_index(["policy", "dimension"])
+    policies = [p for p in POLICY_LABELS if p in set(segments["policy"])]
+    buttons = []
+    for index, dimension in enumerate(FAIRNESS_ORDER):
+        label = {"age_band": "Cardholder age", "city_size_band": "City size",
+                 "state": "State"}.get(dimension, dimension)
+        active = " active" if index == 0 else ""
+        buttons.append(
+            f'<button class="tab{active}" data-group="fair-dim" data-dim="{dimension}">'
+            f"{html.escape(label)}</button>")
+    policy_options = "".join(
+        f'<option value="{policy}">{POLICY_LABELS[policy]}</option>' for policy in policies)
+    panels = []
+    for policy in policies:
+        for dimension in FAIRNESS_ORDER:
+            if (policy, dimension) not in summary.index:
+                continue
+            active = " active" if (policy == policies[0] and dimension == FAIRNESS_ORDER[0]) else ""
+            part = segments[(segments["policy"] == policy)
+                            & (segments["dimension"] == dimension)
+                            & (segments["size_ok"])]
+            part = part.sort_values("fdr_index", ascending=False)
+            body = []
+            for row in part.itertuples():
+                flag = ('<span class="badge drift">above line</span>' if row.flag
+                        else '<span class="badge stable">inside</span>')
+                body.append(
+                    f'<tr data-index="{row.fdr_index:.4f}">'
+                    + f'<td>{html.escape(str(row.segment_label))}</td>'
+                    + f'<td>{int(row.legit_n):,}</td>'
+                    + f'<td>{int(row.false_declines):,}</td>'
+                    + f'<td>{pct(row.false_decline_rate_pct)}</td>'
+                    + f'<td>{pct(row.false_decline_low_pct)} to '
+                      f'{pct(row.false_decline_high_pct)}</td>'
+                    + f'<td>{row.fdr_index:.2f}</td>'
+                    + f'<td>{flag}</td></tr>')
+            note = summary.loc[(policy, dimension)]
+            panels.append(
+                f'<div class="fair-panel{active}" data-policy="{policy}" '
+                f'data-dimension="{dimension}">'
+                + f'<p class="muted">Book false-decline rate '
+                  f'{pct(note["book_fdr_pct"])}, index range '
+                  f'{note["min_index"]:.2f} to {note["max_index"]:.2f}, '
+                  f'{int(note["flagged_segments"])} above the line.</p>'
+                + '<table><thead><tr><th>Group</th><th>Legitimate txns</th>'
+                  '<th>False declines</th><th>Rate</th><th>95% interval</th>'
+                  '<th>Index</th><th>Flag</th></tr></thead><tbody>'
+                + "".join(body) + "</tbody></table>"
+                + f'<p class="muted fair-count">Showing all {len(body)} '
+                  f'size-qualified groups.</p></div>')
+    toolbar = (
+        '<div class="toolbar">'
+        '<label>Policy <select id="fair-policy">' + policy_options + "</select></label>"
+        '<label>Line <input id="fair-line" type="number" value="1.25" min="0.5" '
+        'max="3" step="0.05"></label>'
+        '<label class="check"><input id="fair-above" type="checkbox"> '
+        'Only groups above the line</label>'
+        "</div>")
+    return (toolbar + '<div class="tabs" data-group="fair-dim">' + "".join(buttons)
+            + "</div>" + "".join(panels))
+
+
+def replay_table(frames: dict[str, pd.DataFrame]) -> str:
+    audit = frames["replay_audit"]
+    rows = [[html.escape(str(r.version)), html.escape(str(r.policy)),
+             f"{r.threshold:.6f}", money(r.amount_floor_usd),
+             f"{int(r.declines):,}", f"{int(r.false_declines):,}",
+             money(r.net_savings_usd), f"<code>{r.decision_hash[:12]}</code>"]
+            for r in audit.itertuples()]
+    return table(["Version", "Policy", "Threshold", "Floor", "Declines",
+                  "False declines", "Net savings", "Decision hash"], rows)
+
+
 def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
     summary = frames["benchmark_summary"].set_index("dimension")
     amount = summary.loc["amt_band"]
     category = summary.loc["category"]
     state = summary.loc["state"]
     hour = summary.loc["hour"]
+    drift = frames["drift_monthly"]
+    flagged = drift[drift["status"] != "stable"]
 
     return f"""<!doctype html>
 <html lang="en">
@@ -211,6 +363,7 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
   :root {{
     --navy: #1b3a5c; --ink: #1d2430; --muted: #5f6b7a; --line: #d9dee5;
     --paper: #f6f7f9; --card: #ffffff; --teal: #2a7f62; --red: #b03a2e;
+    --amber: #a86b00;
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; background: var(--paper); color: var(--ink);
@@ -219,9 +372,13 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
   header {{ background: var(--navy); color: #fff; padding: 26px 32px 22px; }}
   header h1 {{ margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: .2px; }}
   header p {{ margin: 0; color: #c9d6e4; max-width: 900px; }}
+  nav {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }}
+  nav a {{ color: #dbe6f1; text-decoration: none; font-size: 13px;
+           border: 1px solid #3d5b7a; border-radius: 999px; padding: 4px 12px; }}
+  nav a:hover {{ background: #2a4b6d; }}
   main {{ max-width: 1240px; margin: 0 auto; padding: 24px 20px 56px; }}
   section {{ background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-             padding: 20px 22px; margin-bottom: 20px; }}
+             padding: 20px 22px; margin-bottom: 20px; scroll-margin-top: 12px; }}
   h2 {{ margin: 0 0 4px; font-size: 17px; font-weight: 600; }}
   .sub {{ margin: 0 0 14px; color: var(--muted); }}
   .kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 18px 0 22px; }}
@@ -236,17 +393,34 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
   td {{ padding: 8px 8px; border-bottom: 1px solid #eef1f4; }}
   tbody tr:hover {{ background: #f3f7fa; }}
   td:nth-child(n+2), th:nth-child(n+2) {{ text-align: right; }}
+  tr.size-no td {{ color: var(--muted); }}
+  code {{ font-size: 12px; }}
   .tabs {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }}
   .tab {{ border: 1px solid var(--line); background: #fff; color: var(--ink);
           border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 13px; }}
   .tab.active {{ background: var(--navy); border-color: var(--navy); color: #fff; }}
-  .tab-panel {{ display: none; }}
-  .tab-panel.active {{ display: block; }}
+  .tab-panel, .fair-panel, .drift-panel {{ display: none; }}
+  .tab-panel.active, .fair-panel.active, .drift-panel.active {{ display: block; }}
+  .toolbar {{ display: flex; flex-wrap: wrap; align-items: end; gap: 14px;
+              margin: 0 0 14px; padding: 12px 14px; background: #f8fafc;
+              border: 1px solid var(--line); border-radius: 8px; }}
+  .toolbar label {{ display: flex; flex-direction: column; gap: 4px;
+                    font-size: 12px; color: var(--muted); }}
+  .toolbar label.check {{ flex-direction: row; align-items: center; gap: 6px;
+                          color: var(--ink); }}
+  .toolbar input, .toolbar select {{ border: 1px solid var(--line); border-radius: 6px;
+                                     padding: 5px 8px; font: inherit; color: var(--ink);
+                                     background: #fff; }}
   .figure {{ width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px;
              margin-top: 8px; }}
   .muted {{ color: var(--muted); font-size: 12.5px; }}
   .note {{ border-left: 3px solid var(--teal); padding: 4px 0 4px 12px; margin: 12px 0 0;
            color: var(--muted); }}
+  .badge {{ display: inline-block; border-radius: 999px; padding: 1px 9px;
+            font-size: 11px; text-transform: uppercase; letter-spacing: .3px; }}
+  .badge.stable {{ background: #e3f1ea; color: var(--teal); }}
+  .badge.warning {{ background: #fbf0dc; color: var(--amber); }}
+  .badge.drift {{ background: #f8e3e0; color: var(--red); }}
   .links a {{ color: var(--navy); margin-right: 14px; font-size: 13px; }}
   footer {{ color: var(--muted); font-size: 12px; text-align: center; padding: 8px 0 0; }}
   @media (max-width: 900px) {{
@@ -262,20 +436,30 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
   <p>Sparkov simulated credit-card transactions, 2019 to 2020. Synthetic data: no real
   cardholders, merchants or issuer decisions. Authorization decisions are simulated by
   this project. The benchmark compares segments with the portfolio, never with a competitor.</p>
+  <nav>
+    <a href="#segments">Segments</a>
+    <a href="#policies">Policies</a>
+    <a href="#drift">Drift</a>
+    <a href="#fairness">Fairness</a>
+    <a href="#replay">Replay</a>
+    <a href="#findings">Findings</a>
+  </nav>
 </header>
 <main>
   <div class="kpis">{kpis(frames)}</div>
 
-  <section>
+  <section id="segments">
     <h2>Where the dollars sit above the portfolio rate</h2>
     <p class="sub">Excess fraud value is observed fraud dollars minus what the segment would
     carry at the portfolio's fraud-value rate. Annual figures divide two-year totals by two.
-    A segment above the rate is offset by segments below it, so do not add dimensions together.</p>
-    {benchmark_tabs(frames)}
+    A segment above the rate is offset by segments below it, so do not add dimensions together.
+    The filters run in this file, and thin segments stay visible only when the size box is
+    unchecked.</p>
+    {segment_explorer(frames)}
     {image(out / "figures" / "fig9_benchmark_gap.png", "Excess fraud value by category and state")}
   </section>
 
-  <section>
+  <section id="policies">
     <h2>Policy result on the held-out period</h2>
     <p class="sub">Thresholds were chosen on validation. Intervals resample cards, not
     transactions. The four intervals overlap, so the ranking is directional.</p>
@@ -293,9 +477,44 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
     optimal decline rate falls.</p>
   </section>
 
-  <section>
-    <h2>What the benchmark says</h2>
-    <p class="sub">The three findings that survive the size floor and the train/test check.</p>
+  <section id="drift">
+    <h2>Monthly drift against the validation block</h2>
+    <p class="sub">PSI compares each full test month with the validation block. Warning at
+    {DRIFT_WARNING:.2f}, drift at {DRIFT_DRIFT:.2f}. Feature drift sits beside score drift
+    because an input can move without moving the decision.</p>
+    {drift_panel(frames)}
+    {image(out / "figures" / "fig10_drift.png", "Score and feature drift by month")}
+    <p class="note">{len(flagged)} of {len(drift)} months are flagged. December is flagged on
+    spend_last_24h while the score stays stable, so the flag is a volume effect in a feature
+    the model uses in interactions.</p>
+  </section>
+
+  <section id="fairness">
+    <h2>False-decline burden by group</h2>
+    <p class="sub">The index divides a group's false-decline rate by the book rate, so 1.00 is
+    average. The 1.25 line is a screening convention, not a legal test. This file has no
+    protected attribute; age, city size and state are proxies.</p>
+    {fairness_panel(frames)}
+    <p class="muted">The chart below is the headline combined policy, whatever the table
+    selector shows.</p>
+    {image(out / "figures" / "fig11_fairness.png", "False-decline rate by age and state index")}
+    <p class="note">Every group on the state watch list has a Wilson interval that reaches below
+    1.25, so the flags are a watch list rather than a finding.</p>
+  </section>
+
+  <section id="replay">
+    <h2>Named policy versions and decision replay</h2>
+    <p class="sub">Each policy is frozen into a record and replayed from the stored scores. The
+    replay reconciles to the Phase 4 summary and the decision hashes are checked to be stable.</p>
+    {replay_table(frames)}
+    {image(out / "figures" / "fig13_replay.png", "Replayed policy value and decline rates")}
+    <p class="muted">A changed threshold, floor or cost earns the next version; a rollback
+    reactivates the earlier record. The registry is a CSV kept append-only by convention.</p>
+  </section>
+
+  <section id="findings">
+    <h2>What the analysis says</h2>
+    <p class="sub">The findings that survive the size floor and the train/test check.</p>
     <ul>
       <li>Amount is the strongest lever: the $500+ and $250-500 bands carry
       {money(amount['top3_annual_usd'])} of excess value a year, 100% of the positive gap
@@ -315,11 +534,12 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
   <section>
     <h2>Sources</h2>
     <p class="links">
-      <a href="../output/tables/benchmark_priority.csv">benchmark_priority.csv</a>
+      <a href="../output/tables/benchmark_segments.csv">benchmark_segments.csv</a>
       <a href="../output/tables/benchmark_summary.csv">benchmark_summary.csv</a>
       <a href="../output/tables/phase4_summary.csv">phase4_summary.csv</a>
-      <a href="../output/tables/cost_sensitivity.csv">cost_sensitivity.csv</a>
-      <a href="../output/benchmark_memo.md">benchmark memo</a>
+      <a href="../output/tables/drift_monthly.csv">drift_monthly.csv</a>
+      <a href="../output/tables/fairness_segments.csv">fairness_segments.csv</a>
+      <a href="../output/tables/replay_audit.csv">replay_audit.csv</a>
     </p>
     <p class="muted">Generated by scripts/dashboard.py. Open this file directly; it needs no
     server and no network.</p>
@@ -329,12 +549,111 @@ def build(frames: dict[str, pd.DataFrame], out: Path) -> str:
 <script>
   document.querySelectorAll('.tab').forEach(function (button) {{
     button.addEventListener('click', function () {{
-      document.querySelectorAll('.tab').forEach(function (b) {{ b.classList.remove('active'); }});
-      document.querySelectorAll('.tab-panel').forEach(function (p) {{ p.classList.remove('active'); }});
-      button.classList.add('active');
-      document.getElementById(button.dataset.target).classList.add('active');
+      var group = button.dataset.group;
+      document.querySelectorAll('.tab[data-group="' + group + '"]').forEach(function (b) {{
+        b.classList.toggle('active', b === button);
+      }});
+      if (group === 'segment') {{
+        document.querySelectorAll('.tab-panel[data-group="segment"]').forEach(function (p) {{
+          p.classList.toggle('active', p.id === button.dataset.target);
+        }});
+        applySegments();
+      }}
+      if (group === 'fair-dim') {{
+        currentDimension = button.dataset.dim;
+        applyFairness();
+      }}
     }});
   }});
+
+  var segSearch = document.getElementById('segment-search');
+  var segMin = document.getElementById('segment-min');
+  var segSort = document.getElementById('segment-sort');
+  var segSize = document.getElementById('segment-size');
+
+  function applySegments() {{
+    var text = (segSearch.value || '').trim().toLowerCase();
+    var floor = parseFloat(segMin.value) || 0;
+    document.querySelectorAll('tr[data-dimension]').forEach(function (row) {{
+      var okText = row.dataset.segment.toLowerCase().indexOf(text) !== -1;
+      var okSize = !segSize.checked || row.dataset.sizeok === 'True';
+      var okMoney = parseFloat(row.dataset.excess) >= floor;
+      row.style.display = (okText && okSize && okMoney) ? '' : 'none';
+    }});
+    document.querySelectorAll('.seg-count').forEach(function (label) {{
+      var panel = label.closest('.tab-panel');
+      var rows = panel.querySelectorAll('tr[data-dimension]');
+      var shown = Array.prototype.filter.call(rows, function (row) {{
+        return row.style.display !== 'none';
+      }}).length;
+      label.textContent = 'Showing ' + shown + ' of ' + rows.length + ' segments.';
+    }});
+  }}
+
+  function sortSegments() {{
+    var key = segSort.value;
+    document.querySelectorAll('.seg-table tbody').forEach(function (body) {{
+      var rows = Array.prototype.slice.call(body.querySelectorAll('tr'));
+      rows.sort(function (a, b) {{
+        if (key === 'name') {{
+          return a.dataset.segment.localeCompare(b.dataset.segment);
+        }}
+        return parseFloat(b.dataset[key]) - parseFloat(a.dataset[key]);
+      }});
+      rows.forEach(function (row) {{ body.appendChild(row); }});
+    }});
+  }}
+
+  [segSearch, segMin, segSize].forEach(function (control) {{
+    control.addEventListener('input', applySegments);
+  }});
+  segSort.addEventListener('change', function () {{ sortSegments(); applySegments(); }});
+  sortSegments();
+  applySegments();
+
+  var fairPolicy = document.getElementById('fair-policy');
+  var fairLine = document.getElementById('fair-line');
+  var fairAbove = document.getElementById('fair-above');
+  var currentDimension = '{FAIRNESS_ORDER[0]}';
+
+  function applyFairness() {{
+    document.querySelectorAll('.fair-panel').forEach(function (panel) {{
+      panel.classList.toggle('active',
+        panel.dataset.policy === fairPolicy.value &&
+        panel.dataset.dimension === currentDimension);
+    }});
+    var line = parseFloat(fairLine.value) || 1.25;
+    document.querySelectorAll('.fair-panel').forEach(function (panel) {{
+      var rows = panel.querySelectorAll('tr[data-index]');
+      Array.prototype.forEach.call(rows, function (row) {{
+        row.style.display = (!fairAbove.checked ||
+          parseFloat(row.dataset.index) >= line) ? '' : 'none';
+      }});
+      var shown = Array.prototype.filter.call(rows, function (row) {{
+        return row.style.display !== 'none';
+      }}).length;
+      var label = panel.querySelector('.fair-count');
+      if (label) {{
+        label.textContent = 'Showing ' + shown + ' of ' + rows.length +
+          ' size-qualified groups.';
+      }}
+    }});
+  }}
+
+  [fairPolicy, fairLine, fairAbove].forEach(function (control) {{
+    control.addEventListener('input', applyFairness);
+    control.addEventListener('change', applyFairness);
+  }});
+  applyFairness();
+
+  var driftMonth = document.getElementById('drift-month');
+  function applyDrift() {{
+    document.querySelectorAll('.drift-panel').forEach(function (panel) {{
+      panel.classList.toggle('active', panel.dataset.month === driftMonth.value);
+    }});
+  }}
+  driftMonth.addEventListener('change', applyDrift);
+  applyDrift();
 </script>
 </body>
 </html>
