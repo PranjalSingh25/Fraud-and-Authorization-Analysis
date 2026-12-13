@@ -113,6 +113,18 @@ sensitivity:
     false_decline_friction_usd: 4.00
 
 # ---------------------------------------------------------------------------
+# Fairness screening (Phase 6). These are conventions, not legal thresholds.
+# The dataset has no protected attribute, so the dimensions are proxies.
+# ---------------------------------------------------------------------------
+fairness:
+  size_share: 0.001        # a group must hold this share of the test book to be ranked
+  index_flag: 1.25         # group false-decline rate over this multiple of the book
+  min_age: 18              # under-18 rows are a generator artifact; check them separately
+  policies:
+    - combined             # headline policy: score or amount floor
+    - model_cost_optimal   # the cheaper model-only point
+
+# ---------------------------------------------------------------------------
 # Modelling (Phase 3).
 # ---------------------------------------------------------------------------
 model:

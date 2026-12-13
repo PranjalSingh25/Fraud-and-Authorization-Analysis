@@ -37,6 +37,9 @@ that changes a published number belongs here.
 | 30 | Measure drift with PSI over decile bins taken from the validation block, with warning at 0.10 and drift at 0.25 | The bands are the monitoring convention a risk team already reads. Reference-side bins keep the comparison fixed, and a constant feature returns zero instead of an error | Closed |
 | 31 | Report feature PSI beside score PSI and take the month status from the worse of the two | December shows why: spend_last_24h reaches 0.427 while the score stays at 0.014. A score-only page would have said stable and hidden a real input shift; a feature-only page would have raised a ticket every December | Closed |
 | 32 | Drift reference is the validation block; full test months only, June excluded | The validation block is the data the threshold was chosen on. June is a partial month on both sides of the split and would understate or overstate a monthly comparison | Closed |
+| 33 | Fairness is measured on the false-decline rate, indexed to the book, not on the decline rate | The decline rate includes true fraud, so a group with a higher fraud rate would look unfairly burdened when its legitimate customers are treated the same. The false-decline rate separates the cost borne by good customers | Closed |
+| 34 | Flag groups above 1.25 on the index only when they clear a size floor and show a Wilson interval | State rates range from 0.51% to 2.07%, and the small states carry most of that spread. Without a floor and an interval the page would turn noise into a finding | Closed |
+| 35 | Report the <25 band with and without under-18 rows | Under-18s are a generator artifact and sit only in that band. Removing them raises the band's rate, so the sensitivity shows the artifact is not flattering the youngest group | Closed |
 
 ## Open questions
 
@@ -58,6 +61,11 @@ that changes a published number belongs here.
   December 2020, comes from spend_last_24h at 0.427 while the score stays at 0.014, so the flag is a
   volume effect in a feature the model uses in interactions. Recall at the frozen threshold ranges
   from 84.9% to 90.1%.
+- ~~Does the combined policy spread its false declines evenly across age, city size and state?~~
+  **Answered:** age stays between 0.62 and 1.15 on the false-decline index, city size between 0.97
+  and 1.22. Four states pass 1.25 on the point estimate (NH, WY, CO, ID), and every one of their
+  intervals reaches below it. The under-25 band carries the lightest burden, and removing the
+  under-18 rows does not change that.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or

@@ -86,6 +86,13 @@ while the score moves to 0.014. December carries 139,538 rows against 69k to 89k
 24-hour spend window grows with volume, so the feature is following the calendar. Reporting the
 feature and the score side by side is what separates a real decision shift from a busy month.
 
+**Phase 6, fairness.** At the combined policy the book false-decline rate is 1.129%, and the page
+asks which groups carry more of it. Age stays inside the 1.25 screening line, from 0.62 for under-25s
+to 1.15 for the 35-44 band, and city size runs from 0.97 to 1.22. Four states cross the line on the
+point estimate, NH at 1.47, WY at 1.42, CO at 1.40 and ID at 1.29, but every one of their Wilson
+intervals reaches below it. The finding is a short watch list, reported as a burden review on
+proxies, because the data has no protected attribute.
+
 ## 5. What I would do next
 
 For a real issuer the first task is to join authorization outcomes and chargeback linkage to the

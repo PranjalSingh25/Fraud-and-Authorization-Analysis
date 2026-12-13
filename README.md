@@ -336,6 +336,40 @@ The memo and tables are [`output/drift_memo.md`](output/drift_memo.md), `drift_m
 the exercise shows the method and the reading order. A real book would need a longer reference
 window and an alert tied to a decision rather than a line on a chart.
 
+### False-decline burden
+
+A model that catches fraud still sends legitimate customers away. This page asks who those customers
+are. For the combined policy on the test file, the measure is the false-decline rate: the share of a
+group's legitimate transactions that are declined. The index divides that rate by the book's own
+false-decline rate of 1.129%, so 1.00 is average. A group is flagged when the index passes 1.25, and
+a Wilson interval is shown beside every rate so a small group cannot raise a flag on its own. The
+1.25 line is a screening convention borrowed from disparate-impact practice. It is not a legal test,
+and this dataset has no protected attribute.
+
+| Dimension | Groups ranked | Index range | Most burdened | Above 1.25 |
+|---|---|---|---|---|
+| Cardholder age | 6 | 0.62 to 1.15 | 35-44 | 0 |
+| City size | 5 | 0.97 to 1.22 | 500k+ | 0 |
+| State | 49 | 0.41 to 1.47 | NH | 4 |
+
+![False-decline rate by age and the highest state indices](output/figures/fig11_fairness.png)
+
+Age stays inside the line, and the youngest band carries the lightest burden: under-25s are declined
+at 0.70% of their legitimate transactions against 1.29% for the 35-44 band. City size runs from 0.97
+to 1.22. Four states cross the line on the point estimate, NH at 1.47, WY at 1.42, CO at 1.40 and ID
+at 1.29. Every one of their intervals reaches below 1.25, and all four are small enough that the
+interval is wide, so this is a watch list rather than a finding.
+
+The under-18 rows are a generator artifact, so the under-25 band is also reported with them removed.
+That raises the band from 0.698% to 0.712%, still well below the book. The check exists because age
+is the only person-level attribute left after the PII strip.
+
+The memo and tables are [`output/fairness_memo.md`](output/fairness_memo.md),
+`fairness_segments.csv`, `fairness_summary.csv` and `fairness_age_sensitivity.csv`. The policy is
+simulated and the cost of a false decline is modelled, so read the counts as the number of people
+affected and the dollars as an assumption. A real review needs the protected attributes this file
+does not have.
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
@@ -368,6 +402,14 @@ window and an alert tied to a decision rather than a line on a chart.
 - Drift is measured with PSI over bins taken from the validation block, so the reference side sets
   the deciles. A constant feature returns zero rather than an error. Feature drift is reported beside
   score drift because an input can move without moving the decision.
+- The fairness page measures the false-decline rate, not the decline rate. A decline rate includes
+  true fraud, so a group with more fraud looks worse even when its legitimate customers are treated
+  the same. The index compares each group with the whole book, and the 1.25 line is a screening
+  convention.
+- Wilson intervals are used for group rates because several states hold a few thousand rows. The
+  interval keeps a point estimate from carrying a flag on its own.
+- The under-18 sensitivity recomputes the book rate on the filtered rows, so the <25 index is still
+  a like-for-like comparison after those rows are removed.
 
 ## Repository
 
@@ -389,11 +431,12 @@ window and an alert tied to a decision rather than a line on a chart.
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
 | `scripts/benchmark.py` | Excess fraud dollars per segment, priority list, benchmark memo |
 | `scripts/drift.py` | Monthly score and feature PSI, operating point and drift memo |
+| `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 63 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark and drift arithmetic |
-| `output/` | Generated tables, ten figures, three memos and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, dashboard |
+| `tests/` | 69 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift and fairness arithmetic |
+| `output/` | Generated tables, eleven figures, four memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, dashboard |
 
 ## Reproduce
 
@@ -429,10 +472,13 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   dashboard flags them, and neither belongs in a priority list.
 - The drift reference is one validation block of three months. A longer window would make the PSI
   less sensitive to a single busy month, and the synthetic file has no real concept drift to find.
+- The fairness page has no protected attribute to test. Age is a person-level proxy, state and city
+  size are geography proxies, and small states carry wide intervals. The result describes this book
+  and does not support a fair-lending claim.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
-monitoring and controls (in progress): drift monitoring (done), fairness, reason codes, decision
-replay, interactive filters and merchant encoding remaining.
+monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes,
+decision replay, interactive filters and merchant encoding remaining.

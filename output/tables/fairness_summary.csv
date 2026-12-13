@@ -1,0 +1,7 @@
+policy,dimension,rows,segments,size_ok_segments,book_fdr_pct,min_index,max_index,most_burdened,flagged_segments
+combined,age_band,555719,6,6,1.129,0.618,1.146,35-44,0
+combined,city_size_band,555719,5,5,1.129,0.966,1.224,500k+,0
+combined,state,555719,50,49,1.129,0.411,1.472,NH,4
+model_cost_optimal,age_band,555719,6,6,0.306,0.85,1.155,55-64,0
+model_cost_optimal,city_size_band,555719,5,5,0.306,0.929,1.72,500k+,1
+model_cost_optimal,state,555719,50,49,0.306,0.133,2.384,NH,4

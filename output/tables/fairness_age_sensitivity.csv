@@ -1,0 +1,5 @@
+policy,variant,n,book_fdr_pct,under25_false_decline_rate_pct,under25_index,flagged
+combined,all ages,46314,1.129,0.698,0.618,False
+combined,18 and over,40022,1.135,0.712,0.628,False
+model_cost_optimal,all ages,46314,0.306,0.26,0.85,False
+model_cost_optimal,18 and over,40022,0.306,0.256,0.836,False
