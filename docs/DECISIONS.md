@@ -40,6 +40,9 @@ that changes a published number belongs here.
 | 33 | Fairness is measured on the false-decline rate, indexed to the book, not on the decline rate | The decline rate includes true fraud, so a group with a higher fraud rate would look unfairly burdened when its legitimate customers are treated the same. The false-decline rate separates the cost borne by good customers | Closed |
 | 34 | Flag groups above 1.25 on the index only when they clear a size floor and show a Wilson interval | State rates range from 0.51% to 2.07%, and the small states carry most of that spread. Without a floor and an interval the page would turn noise into a finding | Closed |
 | 35 | Report the <25 band with and without under-18 rows | Under-18s are a generator artifact and sit only in that band. Removing them raises the band's rate, so the sensitivity shows the artifact is not flattering the youngest group | Closed |
+| 36 | Explain the model with permutation over reason families for the global view and path credits for the local reasons | The two answer different questions. Permutation says how much average precision depends on a family; a path credit says what moved one decline. A single SHAP table would blur the difference and, on this scikit-learn version, its base value did not match the model's own baseline | Closed |
+| 37 | Report local reasons as a share of the row's absolute path movement, not as raw log-odds | The raw scores run to the thousands on this book, so the credits are unreadable on their own. The share is scale-free and keeps the ordering, and a 100% family means it was the only one that moved on the path | Closed |
+| 38 | Check that path credits add up to the raw score before writing any reason | A reason table is only as good as the attribution behind it. The check caught the missing-value branch when it was first run, and it now runs on every decline set | Closed |
 
 ## Open questions
 
@@ -66,6 +69,10 @@ that changes a published number belongs here.
   and 1.22. Four states pass 1.25 on the point estimate (NH, WY, CO, ID), and every one of their
   intervals reaches below it. The under-25 band carries the lightest burden, and removing the
   under-18 rows does not change that.
+- ~~What does the model react to, and can a decline carry a readable reason?~~ **Answered:** amount
+  is the largest family on permutation (0.70 point AP drop, 31.2% of the positive drops), then
+  merchant category at 26.0%. Amount is the first reason on 5,723 of the 8,230 declines. The path
+  credits add up to the model's raw score, which is checked before any reason is written.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or

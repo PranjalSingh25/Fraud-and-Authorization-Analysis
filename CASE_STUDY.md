@@ -93,6 +93,14 @@ point estimate, NH at 1.47, WY at 1.42, CO at 1.40 and ID at 1.29, but every one
 intervals reaches below it. The finding is a short watch list, reported as a burden review on
 proxies, because the data has no protected attribute.
 
+**Phase 6, reason codes.** Shuffling one reason family at a time on a validation sample puts amount
+first, with a 0.70 point drop in average precision and 31.2% of the positive drops, then merchant
+category at 26.0%, age at 11.9% and geography at 10.2%. For the 8,230 declines the three strongest
+positive path credits become a short reason string, and amount is the first reason on 5,723 of them.
+That is the ticket size doing the same work the Phase 4 override does, which makes the explanation
+useful precisely because it is not surprising. The path credits are checked to add up to the model's
+raw score, and the page says plainly that they describe this model on this file.
+
 ## 5. What I would do next
 
 For a real issuer the first task is to join authorization outcomes and chargeback linkage to the

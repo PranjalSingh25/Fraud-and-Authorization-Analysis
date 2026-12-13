@@ -370,6 +370,46 @@ simulated and the cost of a false decline is modelled, so read the counts as the
 affected and the dollars as an assumption. A real review needs the protected attributes this file
 does not have.
 
+### Reason codes
+
+A decline needs a reason a reviewer can read. This page asks which parts of a transaction move the
+score, and writes three short reasons for every decline.
+
+The global view shuffles one reason family at a time on a 5,000-row validation sample and measures
+the drop in average precision. A family is one idea: `amt`, `log_amt` and `amt_ratio` are amount,
+and the `hour`, `dow` and `is_night` columns are time of day. The local view walks each transaction's
+path through the trees, credits every split to its feature, and keeps the three largest positive
+credits.
+
+| Reason family | Mean AP drop | Share |
+|---|---|---|
+| Amount | 0.7049 | 31.2% |
+| Merchant category | 0.5869 | 26.0% |
+| Cardholder age | 0.2685 | 11.9% |
+| Geography | 0.2311 | 10.2% |
+| Recent spend | 0.1785 | 7.9% |
+| Time of day | 0.1623 | 7.2% |
+| Transaction velocity | 0.1273 | 5.6% |
+| Distance from home | -0.0591 | 0.0% |
+
+![What moves the score, and the top reason across declines](output/figures/fig12_explain.png)
+
+Amount is the largest family. That is the same fact the Phase 4 $500 override acts on, so the top
+reason on a decline is often the ticket size itself. Across the 8,230 declines the first reason is
+amount on 5,723 of them, 69.5%, then recent spend 904 and time of day 492. Distance from home has a
+negative mean drop, which says shuffling it helped the sample slightly, so it gets no share.
+
+The global and local views use different questions. Permutation asks how much the model depends on a
+family for ranking, while the path credit asks what moved one row's score. Both are reported because
+a model can depend on a family on average and still not use it on a particular transaction.
+
+The memo and tables are [`output/explain_memo.md`](output/explain_memo.md), `explain_global.csv` and
+`decline_reasons.csv`. TreeSHAP was tried first and rejected: on this scikit-learn version its base
+value for the gradient-boosting model disagreed with the model's own baseline, so the path method is
+built from the tree structure and its credits are checked to add up to the raw score before any
+reason is written. A reason code explains this model on this file. It is not a causal claim and not
+an adverse-action notice.
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
@@ -410,6 +450,12 @@ does not have.
   interval keeps a point estimate from carrying a flag on its own.
 - The under-18 sensitivity recomputes the book rate on the filtered rows, so the <25 index is still
   a like-for-like comparison after those rows are removed.
+- The explanation page reports average precision for the global view rather than a per-row credit.
+  The dataset has 0.5% fraud, so ranking matters more than calibration, and AP is the metric the
+  Phase 3 comparison already uses.
+- Path credits are used for the local reasons because they add up to the model's raw score and the
+  script checks that before writing. TreeSHAP was rejected on this scikit-learn version because its
+  base value did not match the model's own baseline.
 
 ## Repository
 
@@ -432,11 +478,12 @@ does not have.
 | `scripts/benchmark.py` | Excess fraud dollars per segment, priority list, benchmark memo |
 | `scripts/drift.py` | Monthly score and feature PSI, operating point and drift memo |
 | `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
+| `scripts/explain.py` | Permutation importance by reason family and reason codes for declines |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 69 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift and fairness arithmetic |
-| `output/` | Generated tables, eleven figures, four memos and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, dashboard |
+| `tests/` | 75 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness and explanation arithmetic |
+| `output/` | Generated tables, twelve figures, five memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, dashboard |
 
 ## Reproduce
 
@@ -475,10 +522,14 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
 - The fairness page has no protected attribute to test. Age is a person-level proxy, state and city
   size are geography proxies, and small states carry wide intervals. The result describes this book
   and does not support a fair-lending claim.
+- The reason codes describe this fitted model on this file. A refit would move the path credits, the
+  global ranking would shift with the sample, and none of it is a causal account of fraud.
+- The path credit can be extreme because the model's raw scores are extreme, so a local reason
+  reports its share of the row's movement and the percentage is more useful than the raw value.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
-monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes,
-decision replay, interactive filters and merchant encoding remaining.
+monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes
+(done), decision replay, interactive filters and merchant encoding remaining.

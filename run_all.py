@@ -2,7 +2,7 @@
 run_all.py: rebuild the database and every generated output.
 
     python run_all.py                 # load, gate, rules, features, models, threshold, report,
-                                      # benchmark, drift, fairness, dashboard
+                                      # benchmark, drift, fairness, explain, dashboard
     python run_all.py --report-only   # skip the load (database already built)
     python run_all.py --skip-checks   # NOT for published figures
 
@@ -28,6 +28,7 @@ REPORT = ("report.py", "segments, figures and memo")
 BENCHMARK = ("benchmark.py", "segment benchmark against the portfolio")
 DRIFT = ("drift.py", "score and feature drift by month")
 FAIRNESS = ("fairness.py", "false-decline burden by group")
+EXPLAIN = ("explain.py", "reason families and decline reason codes")
 DASHBOARD = ("dashboard.py", "self-contained HTML dashboard")
 
 
@@ -57,6 +58,7 @@ def main() -> int:
     steps.append(BENCHMARK)
     steps.append(DRIFT)
     steps.append(FAIRNESS)
+    steps.append(EXPLAIN)
     steps.append(DASHBOARD)
 
     for script, description in steps:
@@ -75,6 +77,7 @@ def main() -> int:
     print("  phase 5 : output/tables/benchmark_summary.csv")
     print("  drift   : output/tables/drift_summary.csv")
     print("  fairness: output/tables/fairness_summary.csv")
+    print("  explain : output/tables/decline_reasons.csv")
     print("  dash    : dashboard/fraud_dashboard.html")
     return 0
 
