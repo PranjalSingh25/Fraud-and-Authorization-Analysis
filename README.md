@@ -7,16 +7,17 @@ approve/decline field, so every authorization decision is one this project simul
 rule or a model score. A legitimate transaction that gets declined is a false decline; a fraud that
 gets approved is a missed fraud.
 
-Phase 4 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
-baseline, two leakage-safe models, a cost-based threshold with a sensitivity table, a one-page
-memo in [`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 5, the
-segment benchmark and dashboard, is next.
+Phase 5 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
+baseline, two leakage-safe models, a cost-based threshold with a sensitivity table, a segment
+benchmark, a dashboard that opens offline, a one-page memo in
+[`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 6, the star
+upgrades, is next.
 
 ## The question
 
-Where is fraud concentrated, by count and by dollars, and what should a card issuer look at first?
-Phase 2 turns the answer into a rule baseline, Phase 3 into a model, Phase 4 into a decline
-threshold with a cost attached, and Phase 5 into a segment benchmark.
+The question is where fraud concentrates, by count and by dollars, and what a card issuer should
+look at first. Phase 2 turns the answer into a rule baseline, Phase 3 into a model, Phase 4 into a
+decline threshold with a cost attached, and Phase 5 into a benchmark against the portfolio.
 
 ## Why this dataset
 
@@ -247,6 +248,50 @@ whatever the model score says. On a real book that is a candidate for step-up au
 than an outright decline, and this dataset has no fairness attributes with which to test disparate
 impact.
 
+## Phase 5: segment benchmark and dashboard
+
+Phase 1 compared segments by fraud rate and share. That mixes two things: a rate says how unusual a
+segment is, and a share says how much of the book it holds. Phase 5 benchmarks each segment against
+the portfolio in dollars. Expected fraud value is segment spend times the portfolio's fraud-value
+rate of 3.946%. Excess is observed fraud dollars minus expected. A segment above the rate is paid
+for by segments below it, so excess nets to about zero inside each dimension and dimensions are
+never added together. Annual figures divide the two-year totals by two.
+
+| Dimension | Segments above rate | Top three | Excess per year | Train/test rank correlation |
+|---|---|---|---|---|
+| Amount band | 2 of 6 | $500+, $250-500 | $1,879,745 | 1.00 |
+| Merchant category | 3 of 14 | shopping_net, misc_net, shopping_pos | $1,401,929 | 0.99 |
+| Hour of day | 6 of 24 | 22:00, 23:00, 01:00 | $1,346,952 | 0.67 |
+| Cardholder age | 3 of 6 | 65+, 55-64, under 25 | $365,768 | 0.94 |
+| State | 27 of 49 | NY, OR, NE | $59,397 | 0.18 |
+| City size | 3 of 5 | 10-50k, 200-500k, 500k+ | $31,825 | -0.30 |
+
+![Excess fraud value by category and state](output/figures/fig9_benchmark_gap.png)
+
+Amount dominates, and it is an authorization lever rather than a customer segment: the $500+ band
+runs at 21.6% fraud and holds 90% of the excess in that dimension, which is the same fact the Phase
+4 $500 override uses. Merchant category is the actionable finding. `shopping_net` carries
+$868,432 of excess a year at 4.6x the portfolio rate, and the top three categories hold 100% of the
+positive gap in that dimension. Hour survives the period check at 0.67 and the top three hours hold
+90% of that gap. Age is stable but not something an issuer acts on directly.
+
+Geography does not survive. The state ranking correlates at 0.18 between periods, so NY and OR at
+the top of this book would not be at the top of the next one. The city-size ranking is negative.
+Those two rows are why the rank correlation sits next to the dollars: a ranking with a stable order
+can drive a rule, and one without it cannot.
+
+The gaps are a ceiling, not a forecast. Closing a segment to the portfolio rate would need every
+fraud in it to stop, and here the generator decided the concentration in the first place. The
+benchmark shows where the data is unusual and where a risk team would review first.
+
+The dashboard renders all of this from the generated tables into one HTML file,
+[`dashboard/fraud_dashboard.html`](dashboard/fraud_dashboard.html). It embeds its figures as base64
+and has no network references, so it opens by double-click and works offline. The same tables load
+into Power BI; [`dashboard/powerbi/README.md`](dashboard/powerbi/README.md) gives the model, the
+suggested page and the rules that keep the numbers honest. No `.pbix` is committed, because a binary
+that only Power BI Desktop can write could not be checked before publishing. The benchmark also
+writes a short memo, [`output/benchmark_memo.md`](output/benchmark_memo.md).
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
@@ -262,6 +307,12 @@ impact.
   narrow.
 - The cost sensitivity re-chooses the threshold under each assumption set. Changing the costs and
   keeping the base threshold would understate how much the answer depends on them.
+- The benchmark's train and test columns use each period's own fraud-value rate, so they do not add
+  up to the pooled excess. The split columns answer whether a gap is stable between periods, and
+  the pooled column answers how large it is over the whole book.
+- The benchmark ranks only segments above the size floor: 0.1% of the book, or 1,852 transactions.
+  Segments below it stay in `benchmark_segments.csv` with `size_ok = FALSE` and never enter a
+  priority list or the dashboard tabs.
 - Only segments with at least 1,852 transactions (0.1% of the book) are ranked, so a
   nine-transaction state cannot top a table.
 - Every segment carries its fraud rate, its share of fraud count and its share of fraud value. A
@@ -281,6 +332,7 @@ impact.
 | `sql/03_features.sql` | Past-only velocity features and the model view |
 | `sql/04_decisions.sql` | Rule-decision table, one row per transaction |
 | `sql/05_checks.sql` | Data-quality checks; every query must return zero rows |
+| `sql/06_benchmark.sql` | Segment benchmark: expected, excess and lift per segment |
 | `scripts/load_data.py` | Raw CSVs to SQLite: hashing, PII removal, clock repair, distance |
 | `scripts/checks.py` | Runs the SQL gate and stops on any defect |
 | `scripts/rules.py` | Applies the rule decisions and scores them in dollars |
@@ -288,9 +340,12 @@ impact.
 | `scripts/model.py` | Fits both models, sets thresholds on validation, scores test once |
 | `scripts/threshold.py` | Cost-based threshold, combined policy, bootstrap and sensitivity |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
-| `tests/` | 48 pytest cases: schema, hashing, split dates, leakage, decision, model and threshold arithmetic |
-| `output/` | Generated tables, eight figures, memo and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report |
+| `scripts/benchmark.py` | Excess fraud dollars per segment, priority list, benchmark memo |
+| `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
+| `dashboard/` | Generated dashboard and the Power BI data model notes |
+| `tests/` | 55 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold and benchmark arithmetic |
+| `output/` | Generated tables, nine figures, two memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, dashboard |
 
 ## Reproduce
 
@@ -320,8 +375,13 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   a statistically separated result.
 - The combined policy's $500 override is a hard rule. It declines large legitimate purchases and
   would need a challenge step in production.
+- The benchmark measures this book against itself. Segment gaps are partly a property of the
+  generator, and closing a gap to the portfolio rate is a ceiling rather than a savings forecast.
+- State and city-size rankings do not transfer between periods. The benchmark reports them and the
+  dashboard flags them, and neither belongs in a priority list.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
-Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.
+Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6 star
+upgrades.

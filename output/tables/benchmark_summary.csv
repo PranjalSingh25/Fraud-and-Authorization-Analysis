@@ -1,0 +1,8 @@
+dimension,dimension_label,segments,size_ok_segments,positive_segments,transactions,fraud_value_usd,positive_excess_usd,annual_positive_excess_usd,top3_segments,top3_excess_usd,top3_annual_usd,top3_share_of_positive_pct,top3_fraud_value_share_pct,train_test_rank_corr
+age_band,Cardholder age,6,6,3,1852394,5121413.29,731535.97,365767.99,06 65+; 05 55-64; 01 <25,731535.97,365767.99,100.0,48.6,0.943
+amt_band,Amount band,6,6,2,1852394,5121413.29,3759490.97,1879745.48,06 $500+; 05 $250-500,3759490.97,1879745.48,100.0,98.3,1.0
+category,Merchant category,14,14,3,1852394,5121413.29,2803857.91,1401928.96,shopping_net; misc_net; shopping_pos,2803857.91,1401928.96,100.0,79.8,0.991
+city_size_band,City size,5,5,3,1852394,5121413.29,63649.31,31824.66,02 10-50k; 04 200-500k; 05 500k+,63649.31,31824.66,100.0,22.4,-0.3
+hour,Hour of day,24,24,6,1852394,5121413.29,2976871.37,1488435.68,22; 23; 01,2693904.13,1346952.06,90.5,67.8,0.671
+state,State,51,49,27,1852394,5121413.29,374887.64,187443.82,NY; OR; NE,118794.69,59397.34,31.7,12.1,0.18
+time_band,Time of day,2,2,1,1852394,5121413.29,2661132.04,1330566.02,night 22-05,2661132.04,1330566.02,100.0,85.3,

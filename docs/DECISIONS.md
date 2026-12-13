@@ -30,6 +30,10 @@ that changes a published number belongs here.
 | 23 | Test a combined policy: model score OR amount >= $500 | The rules caught more fraud value and the model more frauds, so the combination was the obvious test. It catches 98.4% of value at 1.13% false declines, but the override is a hard rule that treats large good tickets as suspect | Closed |
 | 24 | Bootstrap over cards, not transactions | Transactions on one card are correlated; a transaction bootstrap would understate the interval. The test interval is $859k to $1.14M for the combined policy | Closed |
 | 25 | Report the overlapping intervals as a directional ranking | The point estimates differ by 2% to 5% while the intervals span roughly $280k. Claiming a statistically separated winner would overstate what 555,719 transactions can show | Closed |
+| 26 | Benchmark in dollars against the portfolio rate: excess = observed minus segment spend times the portfolio fraud-value rate | A rate alone says a segment is unusual; a share alone says it is big. Excess dollars say how much of the book's fraud it carries beyond its size, and sums to about zero per dimension | Closed |
+| 27 | Report the train/test rank correlation beside every dimension ranking | It is the cheapest stability check available and it changes the recommendation: category 0.99 is usable, state 0.18 is not | Closed |
+| 28 | Rank and tab only segments above the size floor | The largest state gap is $29k a year, and without a floor a handful of transactions would dominate a top-five list | Closed |
+| 29 | Dashboard is one self-contained HTML file; no `.pbix` committed | A single file opens offline from the repository and can be checked. A binary only Power BI Desktop can write could not be verified before publishing, so the Power BI model is documented instead | Closed |
 
 ## Open questions
 
@@ -42,10 +46,13 @@ that changes a published number belongs here.
 - ~~Does a combined policy (model score OR amount >= $500) beat either alone on dollars?~~
   **Answered at base costs:** yes by point estimate, $997,685 against $976,445, but not by a
   separated interval. The answer flips under high friction.
-- Phase 5 has to decide whether the segment benchmark and dashboard use the combined policy or the
-  cheaper model-only point. Current lean is the combined policy for the headline and the model
-  point for the cost table.
+- ~~Phase 5 has to decide whether the segment benchmark and dashboard use the combined policy or
+  the cheaper model-only point.~~ **Answered:** the dashboard shows both, with the combined policy
+  in the KPI row and the full policy table underneath, because the sensitivity table is what decides
+  which one an issuer would run.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or
   suppress them? Current choice is to keep and flag, so the dashboard does not hide thin cells.
+- Phase 6 has to decide how much of the dashboard becomes interactive filtering rather than static
+  tabs, and whether the drift and fairness checks get their own page.

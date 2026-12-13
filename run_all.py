@@ -1,7 +1,8 @@
 """
 run_all.py: rebuild the database and every generated output.
 
-    python run_all.py                 # load, gate, rules, features, models, threshold, report
+    python run_all.py                 # load, gate, rules, features, models, threshold, report,
+                                      # benchmark, dashboard
     python run_all.py --report-only   # skip the load (database already built)
     python run_all.py --skip-checks   # NOT for published figures
 
@@ -24,6 +25,8 @@ FEATURES = ("features.py", "past-only velocity features")
 MODELS = ("model.py", "leakage-safe models and test scores")
 THRESHOLD = ("threshold.py", "cost-based threshold and sensitivity")
 REPORT = ("report.py", "segments, figures and memo")
+BENCHMARK = ("benchmark.py", "segment benchmark against the portfolio")
+DASHBOARD = ("dashboard.py", "self-contained HTML dashboard")
 
 
 def run(script: str, description: str) -> int:
@@ -49,6 +52,8 @@ def main() -> int:
     steps.append(MODELS)
     steps.append(THRESHOLD)
     steps.append(REPORT)
+    steps.append(BENCHMARK)
+    steps.append(DASHBOARD)
 
     for script, description in steps:
         code = run(script, description)
@@ -63,6 +68,8 @@ def main() -> int:
     print("  rules   : output/tables/rule_performance.csv")
     print("  models  : output/tables/model_performance.csv")
     print("  phase 4 : output/tables/phase4_summary.csv")
+    print("  phase 5 : output/tables/benchmark_summary.csv")
+    print("  dash    : dashboard/fraud_dashboard.html")
     return 0
 
 

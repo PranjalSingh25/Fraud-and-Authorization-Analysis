@@ -26,7 +26,7 @@ segment-versus-portfolio benchmark.
 | 2 | What does a simple rule cost? | rule table, dollar confusion matrix (done) |
 | 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines (done) |
 | 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI (done) |
-| 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
+| 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo (done) |
 | 6 | What would production work need? | drift, fairness, explainability, replay |
 
 ## 3. Method decisions that matter
@@ -69,14 +69,24 @@ validation-chosen model loses $2,503, which says the transfer is clean. Five cos
 the ranking moving: expensive false declines favour the cheaper model point, cheap ones favour the
 combined policy, and recovery lowers the optimal decline rate.
 
-**[after Phase 5]** Segment benchmark and the dollar gap to the portfolio median, labelled an
-internal benchmark.
+**Phase 5.** The benchmark prices every segment against the portfolio's 3.946% fraud-value
+rate. Amount dominates, which is the authorization lever the Phase 4 override already uses: the
+$500+ band runs at 21.6% fraud and holds 90% of the $1.88M positive gap a year in that dimension.
+Merchant category is the actionable result, with `shopping_net`, `misc_net` and `shopping_pos`
+carrying $1.40M of excess a year and a train/test rank correlation of 0.99. Hour holds at 0.67.
+Geography does not: the state ranking correlates at 0.18 between periods and the city-size ranking
+is negative, so both are reported and flagged rather than recommended. The gaps are a ceiling, not
+a savings forecast, because the generator created the concentration. The dashboard renders the
+benchmark, the policy result and the sensitivity table into one offline HTML file.
 
 ## 5. What I would do next
 
-**[after Phase 5]** Two or three concrete next steps for a real issuer: data to collect (real
-authorization outcomes, chargeback linkage), monitoring to add, and the experiment design for a
-challenger model.
+For a real issuer the first task is to join authorization outcomes and chargeback linkage to the
+transaction stream, because both cost terms in this analysis are assumptions without them. The
+second is monitoring: track score drift and the false-decline complaint rate weekly, with the
+validation threshold as the reference point. The third is an experiment: run the combined policy as
+a challenger against the rule baseline on a held-out population, send the $500 overrides to step-up
+authentication rather than decline, and collect the attributes needed to test disparate impact.
 
 ## 6. Limitations
 
