@@ -9,7 +9,7 @@ that changes a published number belongs here.
 | 2 | Define "authorization" as this project's own rule or model decision | The source has no approve/decline field. Calling it anything else would misrepresent the data | Closed |
 | 3 | Salted SHA-256 card id, 16 hex chars; drop name, street, city, zip, job, DOB, gender, coordinates | The raw file carries PII; a stable pseudonym keeps velocity features without keeping identity | Closed |
 | 4 | Compute home-to-merchant distance at load time, then discard coordinates | Distance is useful; precise home coordinates are a re-identification risk | Closed |
-| 5 | Keep the Kaggle date split: train file to 2020-06-30, test file from 2020-07-01 | It is already a time split, and random splits leak card behaviour across time | Closed |
+| 5 | Keep the Kaggle date split: train file to 2020-06-21 12:13, test file from 2020-06-21 12:14 | It is already a time split, and random splits leak card behaviour across time. The exact boundary comes from the data, not the dataset description | Closed |
 | 6 | Carve validation (2020-04-01 to 2020-06-30) out of the training file | Thresholds and model choices must be made without touching the test file | Closed |
 | 7 | Segment rankings restricted to segments with at least max(30, 0.1% of rows) transactions | A 2-transaction segment with one fraud is a 50% rate and says nothing | Closed |
 | 8 | Report PR AUC, recall at a fixed false-decline rate, and dollars; never accuracy | At a 0.5% base rate accuracy is dominated by the majority class | Closed |
@@ -23,6 +23,9 @@ that changes a published number belongs here.
 | 17 | Reject R4 (category AND night, no amount floor) | On validation it declined 18,698 transactions (9.4% of the block) for 0.3pp of extra fraud value, and its net benefit was lower than R2 alone | Closed |
 | 18 | Fix rule thresholds on validation before scoring the test file | Choosing thresholds on test would make the reported baseline optimistic; validation and test are compared in `rule_performance.csv` | Closed |
 | 15 | Keep under-18 cardholders (1.18%) and fail only on impossible ages | They are a generator artifact, not a corrupt row; removing them would change the population and hide the quirk. They are documented and sit in the `<25` band | Closed |
+| 19 | Build velocity features in SQL with every window ending at `1 PRECEDING` | A window that includes the current or a later row leaks the outcome. The property is tested by mutating a future transaction and comparing earlier features | Closed |
+| 20 | Fit logistic regression and histogram gradient boosting; set each threshold on validation at a 1% false-decline rate | Two models show whether the result depends on model class. The fixed false-decline rate makes the rule and model comparison operational, and keeps the choice off test | Closed |
+| 21 | Report the model where it wins and where it does not | The model halves false declines per fraud caught but only matches the rules on dollars ($3.4k apart). Suppressing the dollar parity would make the headline look better and the analysis wrong | Closed |
 
 ## Open questions
 
@@ -31,6 +34,9 @@ that changes a published number belongs here.
   Phase 4 now has to show whether a validation-chosen threshold still transfers.
 - How much does the false-decline friction term move the optimal threshold? Answer due in the
   Phase 4 sensitivity table.
+- Does a combined policy (model score OR amount >= $500) beat either alone on dollars? The model
+  catches more frauds and the rule catches more value, so the combination is the obvious next test
+  in Phase 4.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or

@@ -1,7 +1,7 @@
 # Case study: fraud analytics and simulated authorization decisions
 
-*Draft — Phase 0. Sections marked **[after Phase N]** are filled from generated output, never
-from memory or from numbers typed by hand.*
+*Living draft. Sections marked **[after Phase N]** are filled from generated output, never from
+memory or from numbers typed by hand.*
 
 ## 1. Context
 
@@ -24,7 +24,7 @@ segment-versus-portfolio benchmark.
 | 0 | Is the data clean and safe to use? | schema, hashed card id, SQL quality gate |
 | 1 | Where is fraud concentrated? | segment table, five figures, one-page memo |
 | 2 | What does a simple rule cost? | rule table, dollar confusion matrix (done) |
-| 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines |
+| 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines (done) |
 | 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI |
 | 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
 | 6 | What would production work need? | drift, fairness, explainability, replay |
@@ -53,8 +53,12 @@ caught). Under stated cost assumptions the policy is worth $951,931 on the test 
 doing nothing. A fourth rule that skipped the amount floor was rejected on validation because it
 declined 9.3% of the book for little extra capture.
 
-**[after Phase 3]** Model comparison on the held-out period: PR AUC, recall at 1% false declines,
-and net dollars against the rule baseline.
+**Phase 3.** Histogram gradient boosting reached a PR AUC of 0.650 on test and caught 88.6% of
+frauds and 89.9% of fraud value at a 0.93% false-decline rate. The rule policy caught 73.2% and
+97.7% at 1.69%. The model more than halved false declines per fraud caught (2.70 against 5.97) and
+gained $3,419 of net savings, so it wins on the review-queue trade and only matches the rules on
+dollars. Amount is close to a sufficient statistic in this generator, and a $500 floor already
+captures almost every large fraud. The validation PR AUC of 0.744 is not quoted as the result.
 
 **[after Phase 4]** Recommended threshold, expected net savings with a bootstrap interval, and a
 sensitivity table showing how the optimum moves with the cost assumptions.

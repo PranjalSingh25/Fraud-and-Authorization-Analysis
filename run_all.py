@@ -1,7 +1,7 @@
 """
-run_all.py: rebuild the database and every Phase 1 output.
+run_all.py: rebuild the database and every generated output.
 
-    python run_all.py                 # load, gate, report
+    python run_all.py                 # load, gate, rules, features, models, report
     python run_all.py --report-only   # skip the load (database already built)
     python run_all.py --skip-checks   # NOT for published figures
 
@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent
 LOAD = ("load_data.py", "raw Kaggle CSVs -> data/fraud.db")
 CHECKS = ("checks.py", "data-quality gate (sql/05_checks.sql)")
 RULES = ("rules.py", "rule decisions and dollar confusion matrix")
+FEATURES = ("features.py", "past-only velocity features")
+MODELS = ("model.py", "leakage-safe models and test scores")
 REPORT = ("report.py", "segments, figures and memo")
 
 
@@ -42,6 +44,8 @@ def main() -> int:
     if not args.skip_checks:
         steps.append(CHECKS)
     steps.append(RULES)
+    steps.append(FEATURES)
+    steps.append(MODELS)
     steps.append(REPORT)
 
     for script, description in steps:
@@ -55,6 +59,7 @@ def main() -> int:
     print("  tables  : output/tables/")
     print("  memo    : output/memo.md")
     print("  rules   : output/tables/rule_performance.csv")
+    print("  models  : output/tables/model_performance.csv")
     return 0
 
 

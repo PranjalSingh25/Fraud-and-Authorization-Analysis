@@ -74,7 +74,8 @@ rules:
     category_night: "Added declines without enough incremental fraud value; see docs/DECISIONS.md"
 
 decisions:
-  model_threshold: 0.50
+  # Phase 3 sets each model's threshold on validation at this false-decline rate.
+  # Phase 4 replaces the fixed rate with a cost-based choice.
   target_false_decline_rate: 0.01
 
 # ---------------------------------------------------------------------------
@@ -82,11 +83,13 @@ decisions:
 # ---------------------------------------------------------------------------
 model:
   features:
+    - amt
     - log_amt
-    - amt_ratio_prior_avg
+    - amt_ratio
     - txn_last_1h
     - txn_last_24h
     - spend_last_24h
+    - n_prior
     - secs_since_last
     - merch_km_from_home
     - hour
@@ -95,6 +98,12 @@ model:
     - category
     - city_size_band
     - age
+    - city_pop
+  categorical:
+    - category
+    - city_size_band
+  # Neither model sees a future row: the velocity features end at 1 PRECEDING
+  # and tests/test_features.py fails if that ever changes.
   random_state: 42
   max_iter: 200
   learning_rate: 0.08

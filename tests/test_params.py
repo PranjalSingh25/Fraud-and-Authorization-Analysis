@@ -38,7 +38,6 @@ def test_costs_are_declared_as_assumptions(params):
 
 def test_thresholds_in_range(params):
     decisions = params["decisions"]
-    assert 0 < decisions["model_threshold"] < 1
     assert 0 < decisions["target_false_decline_rate"] < 0.1
 
 

@@ -7,9 +7,10 @@ approve/decline field, so every authorization decision is one this project simul
 rule or a model score. A legitimate transaction that gets declined is a false decline; a fraud that
 gets approved is a missed fraud.
 
-Phase 2 is complete: 1,852,394 transactions loaded and checked, five segment findings, a four-rule
-baseline scored on the held-out period, a one-page memo in [`output/memo.md`](output/memo.md), and
-one command that rebuilds everything. Phase 3, the leakage-safe model, is next.
+Phase 3 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
+baseline, two leakage-safe models scored on the held-out period, a one-page memo in
+[`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 4, the
+cost-based threshold, is next.
 
 ## The question
 
@@ -147,8 +148,53 @@ worth $951,931 on the test period against doing nothing, which is a projection r
 saved. On validation the same policy declined 2.12% of transactions, caught 74.8% of frauds by
 count and 97.9% by value, and cost $550,763 net, so the test result is not a lucky cut.
 
-The policy still declines 9,366 legitimate transactions and lets 575 frauds through. Phase 3 has
-to catch those frauds without adding to the false declines.
+The policy still declines 9,366 legitimate transactions and lets 575 frauds through. Phase 3 asks
+whether a model can improve on that trade.
+
+## Phase 3: a model, and where it does not win
+
+The model sees the transaction itself plus the card's recent past. The past-only features are
+built in SQL: count and spend in the previous hour and previous 24 hours, seconds since the card's
+last transaction, the current amount divided by the card's earlier average, and the number of
+earlier transactions. Static inputs are log amount, category, hour, day of week, a night flag, city
+size, age and distance from home. A window that ended at the current row would leak; every window
+ends at `1 PRECEDING`, and a test changes a later transaction and asserts the earlier features do
+not move.
+
+Both models fit on transactions through 2020-03-31. Each threshold is set on validation at a 1%
+false-decline rate, then applied once to the test file.
+
+| Model, test period | PR AUC | Fraud caught, count | Fraud caught, value | False-decline rate | Good per fraud | Net savings |
+|---|---|---|---|---|---|---|
+| Rule policy (Phase 2) | n/a | 73.2% | 97.7% | 1.69% | 5.97 | $951,931 |
+| Logistic regression | 0.513 | 69.6% | 87.0% | 0.66% | 2.43 | $936,153 |
+| Histogram gradient boosting | 0.650 | 88.6% | 89.9% | 0.93% | 2.70 | $955,350 |
+
+![Precision-recall and net savings on the test period](output/figures/fig7_model_comparison.png)
+
+The gradient-boosted model catches 15.4 points more frauds by count than the rules, at roughly half
+the false-decline rate, and good customers declined per fraud caught falls from 5.97 to 2.70. That
+is a real gain in the operational trade a review queue faces.
+
+On dollars the picture is flatter. The rules catch 97.7% of fraud value and miss $25,800. The
+gradient-boosted model catches 89.9% and misses $114,288. The model's net advantage is $3,419 on
+the test period, which is small next to the assumptions behind the cost model. Amount is close to a
+sufficient statistic in this generator: a $500 floor sweeps up almost every large fraud, and a
+model that ranks by fraud likelihood spends its 1% false-decline budget on many small likely
+frauds. The rule baseline is hard to beat on dollars because it targets ticket size directly.
+
+The model's validation scores are better than its test scores, and the gap is worth stating. PR AUC
+falls from 0.744 to 0.650 and recall by count from 90.7% to 88.6%, in line with the fraud rate
+falling from 0.579% to 0.386%. The threshold was not re-tuned on test.
+
+Feature importance on validation puts amount first, then category, amount relative to the card's
+past average, age, city population, 24-hour spend and hour. The one-hour transaction count adds
+little. On this dataset the sequence features are not where the signal sits, which is a useful
+negative result rather than a reason to add more of them.
+
+Phase 4 chooses the threshold on dollars instead of a fixed false-decline rate, and tests a policy
+that combines a model score with the high-amount override. The scores are written to the database
+so that phase reuses them without refitting.
 
 ## Method notes
 
@@ -156,6 +202,10 @@ to catch those frauds without adding to the false declines.
   validation (2020-04-01 to 2020-06-21), and the test file is held out.
 - Rule thresholds and the choice of rules were settled on validation. The test file was scored
   once, after the policy was fixed.
+- Velocity features are past-only by construction and the property is tested. The test mutates a
+  later transaction and checks that no earlier row's features move.
+- Model thresholds are chosen on validation at a fixed false-decline rate. Phase 4 replaces that
+  rule with a cost-based choice and reports the sensitivity.
 - Only segments with at least 1,852 transactions (0.1% of the book) are ranked, so a
   nine-transaction state cannot top a table.
 - Every segment carries its fraud rate, its share of fraud count and its share of fraud value. A
@@ -172,15 +222,18 @@ to catch those frauds without adding to the false declines.
 | `config/params.yaml` | Costs, thresholds, split dates and model settings |
 | `sql/01_schema.sql` | Table and index definitions |
 | `sql/02_segments.sql` | Segment views and the `segments` / `portfolio` tables |
+| `sql/03_features.sql` | Past-only velocity features and the model view |
 | `sql/04_decisions.sql` | Rule-decision table, one row per transaction |
 | `sql/05_checks.sql` | Data-quality checks; every query must return zero rows |
 | `scripts/load_data.py` | Raw CSVs to SQLite: hashing, PII removal, clock repair, distance |
 | `scripts/checks.py` | Runs the SQL gate and stops on any defect |
 | `scripts/rules.py` | Applies the rule decisions and scores them in dollars |
+| `scripts/features.py` | Builds the feature table and writes a feature summary |
+| `scripts/model.py` | Fits both models, sets thresholds on validation, scores test once |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
-| `tests/` | 29 pytest cases: schema, hashing, split dates, gate failures, segment and rule arithmetic |
-| `output/` | Generated tables, six figures, memo and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, report |
+| `tests/` | 39 pytest cases: schema, hashing, split dates, leakage, decision and model arithmetic |
+| `output/` | Generated tables, seven figures, memo and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, report |
 
 ## Reproduce
 
@@ -202,8 +255,12 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
 - Under-18 cardholders make up 1.18% of transactions, and small states and rare categories carry
   few rows. Both are flagged rather than removed.
 - The data covers two years. Claims about seasonality beyond that window are unsupported.
+- The model's PR AUC falls from 0.744 on validation to 0.650 on test, so the validation number
+  should not be quoted as the result.
+- Velocity features contribute little here. The generator decides most of the outcome from amount,
+  category and hour, and a real portfolio would not have that shortcut.
 
 ## Roadmap
 
-Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model. Phase 4
-threshold and cost. Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.
+Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
+Phase 4 threshold and cost. Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.
