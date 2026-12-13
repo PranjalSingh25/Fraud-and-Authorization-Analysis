@@ -125,6 +125,17 @@ fairness:
     - model_cost_optimal   # the cheaper model-only point
 
 # ---------------------------------------------------------------------------
+# Decision replay (Phase 6). Each policy is frozen into a record (threshold,
+# amount floor, costs, model and feature hash) and replayed from the stored
+# scores. The registry is append-only: a changed record gets the next version.
+# ---------------------------------------------------------------------------
+replay:
+  policies:
+    - combined
+    - model_cost_optimal
+    - model_fixed_fdr
+
+# ---------------------------------------------------------------------------
 # Modelling (Phase 3).
 # ---------------------------------------------------------------------------
 model:

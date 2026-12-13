@@ -43,6 +43,9 @@ that changes a published number belongs here.
 | 36 | Explain the model with permutation over reason families for the global view and path credits for the local reasons | The two answer different questions. Permutation says how much average precision depends on a family; a path credit says what moved one decline. A single SHAP table would blur the difference and, on this scikit-learn version, its base value did not match the model's own baseline | Closed |
 | 37 | Report local reasons as a share of the row's absolute path movement, not as raw log-odds | The raw scores run to the thousands on this book, so the credits are unreadable on their own. The share is scale-free and keeps the ordering, and a 100% family means it was the only one that moved on the path | Closed |
 | 38 | Check that path credits add up to the raw score before writing any reason | A reason table is only as good as the attribution behind it. The check caught the missing-value branch when it was first run, and it now runs on every decline set | Closed |
+| 39 | Freeze each policy as a record with threshold, floor, costs, model name and feature hash, and give it a version label | A decision is only auditable if the policy can be named. The fingerprint covers the inputs a reviewer would change, so a different threshold or cost is visibly a different record rather than an unmarked rerun | Closed |
+| 40 | Keep the policy registry append-only and let a rollback reactivate the old record | Overwriting the record would erase what the earlier policy did. Reactivating a known fingerprint keeps one row per real policy and still lets the team go back | Closed |
+| 41 | Replay from stored scores and reconcile to the Phase 4 summary before writing the audit | Recomputing every decision is the check that matters for a decision layer. Rescoring the model would turn the page into a second model run and blur what failed when a number moves | Closed |
 
 ## Open questions
 
@@ -69,6 +72,10 @@ that changes a published number belongs here.
   and 1.22. Four states pass 1.25 on the point estimate (NH, WY, CO, ID), and every one of their
   intervals reaches below it. The under-25 band carries the lightest burden, and removing the
   under-18 rows does not change that.
+- ~~Can a past decline be replayed from a named policy version?~~ **Answered:** three policy records
+  replay byte-for-byte from `model_scores`, and each matches the Phase 4 summary (largest gap $0.00
+  on net savings, count gaps zero). A changed threshold or cost gets a new version; a rollback
+  reactivates the earlier record.
 - ~~What does the model react to, and can a decline carry a readable reason?~~ **Answered:** amount
   is the largest family on permutation (0.70 point AP drop, 31.2% of the positive drops), then
   merchant category at 26.0%. Amount is the first reason on 5,723 of the 8,230 declines. The path

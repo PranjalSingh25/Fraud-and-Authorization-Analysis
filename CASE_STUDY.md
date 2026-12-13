@@ -101,6 +101,13 @@ That is the ticket size doing the same work the Phase 4 override does, which mak
 useful precisely because it is not surprising. The path credits are checked to add up to the model's
 raw score, and the page says plainly that they describe this model on this file.
 
+**Phase 6, decision replay.** The three policy points are frozen into records with their threshold,
+floor, costs and a feature hash, then replayed from the stored scores. Each replay matches the
+Phase 4 summary to the cent: the combined policy stays at $997,685 net, 8,230 declines and 6,250
+false declines, with a decision hash over the full test book. A changed record earns the next
+version and the earlier one is marked superseded; a rollback reactivates the old record. That makes
+a past decline answerable with a named version instead of a rerun of today's code.
+
 ## 5. What I would do next
 
 For a real issuer the first task is to join authorization outcomes and chargeback linkage to the

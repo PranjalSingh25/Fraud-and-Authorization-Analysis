@@ -456,6 +456,11 @@ an adverse-action notice.
 - Path credits are used for the local reasons because they add up to the model's raw score and the
   script checks that before writing. TreeSHAP was rejected on this scikit-learn version because its
   base value did not match the model's own baseline.
+- A policy fingerprint covers the threshold, amount floor, costs, model name and feature hash, which
+  are the inputs a reviewer would change. The decision hash covers the output. Both are short
+  digests, so the record is small enough to read in a diff.
+- Replay reads `model_scores` and applies the policy in pandas. It does not rescore the model, so a
+  score change would show up as a different decision hash without the replay explaining why.
 
 ## Repository
 
@@ -479,11 +484,12 @@ an adverse-action notice.
 | `scripts/drift.py` | Monthly score and feature PSI, operating point and drift memo |
 | `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
 | `scripts/explain.py` | Permutation importance by reason family and reason codes for declines |
+| `scripts/replay.py` | Frozen policy records, decision replay and an append-only registry |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 75 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness and explanation arithmetic |
-| `output/` | Generated tables, twelve figures, five memos and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, dashboard |
+| `tests/` | 81 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation and replay arithmetic |
+| `output/` | Generated tables, thirteen figures, six memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, dashboard |
 
 ## Reproduce
 
@@ -526,10 +532,14 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   global ranking would shift with the sample, and none of it is a causal account of fraud.
 - The path credit can be extreme because the model's raw scores are extreme, so a local reason
   reports its share of the row's movement and the percentage is more useful than the raw value.
+- The policy registry is a CSV committed with the output. It is append-only by convention, not by
+  storage, and nothing prevents a hand edit. A real audit trail needs a write-once store.
+- Replay proves the decision layer is reproducible from the stored scores. It does not prove the
+  model artefact is available or that a refit would land on the same scores.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
 monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes
-(done), decision replay, interactive filters and merchant encoding remaining.
+(done), decision replay and versioning (done), interactive filters and merchant encoding remaining.
