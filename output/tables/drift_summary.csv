@@ -1,0 +1,2 @@
+reference_rows,months,max_psi,mean_score_psi,worst_month,worst_feature_month,worst_feature,worst_feature_psi,threshold,status,months_in_warning
+198982,6,0.0138,0.0037,2020-12,2020-12,spend_last_24h,0.4275,0.00118,drift,1

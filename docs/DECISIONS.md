@@ -14,7 +14,7 @@ that changes a published number belongs here.
 | 7 | Segment rankings restricted to segments with at least max(30, 0.1% of rows) transactions | A 2-transaction segment with one fraud is a 50% rate and says nothing | Closed |
 | 8 | Report PR AUC, recall at a fixed false-decline rate, and dollars; never accuracy | At a 0.5% base rate accuracy is dominated by the majority class | Closed |
 | 9 | Cost assumptions live in `config/params.yaml` and are labelled assumptions | The false-decline cost is not observable in this dataset; the reader must be able to change it | Open until Phase 4 sensitivity table |
-| 10 | Fraud loss = full amount, no recovery | Conservative and simple; real issuers recover some chargebacks | Open — revisit if a recovery assumption becomes defensible |
+| 10 | Fraud loss = full amount, no recovery | Conservative and simple; real issuers recover some chargebacks | Open; revisit if a recovery assumption becomes defensible |
 | 11 | Benchmark segments against this portfolio, never against competitors | No competitor or peer data exists here | Closed |
 | 12 | Report both count and value shares per segment | A segment can hold few frauds but most of the dollars | Closed |
 | 13 | Rebuild `unix_time` from the calendar timestamp | The source epoch is 2,556?2,557 days off and drifts by a day; it disagrees with the timestamp on 421 cards, so window ordering built on it would interleave transactions wrongly. The offset is recorded in `load_audit` | Closed |
@@ -34,6 +34,9 @@ that changes a published number belongs here.
 | 27 | Report the train/test rank correlation beside every dimension ranking | It is the cheapest stability check available and it changes the recommendation: category 0.99 is usable, state 0.18 is not | Closed |
 | 28 | Rank and tab only segments above the size floor | The largest state gap is $29k a year, and without a floor a handful of transactions would dominate a top-five list | Closed |
 | 29 | Dashboard is one self-contained HTML file; no `.pbix` committed | A single file opens offline from the repository and can be checked. A binary only Power BI Desktop can write could not be verified before publishing, so the Power BI model is documented instead | Closed |
+| 30 | Measure drift with PSI over decile bins taken from the validation block, with warning at 0.10 and drift at 0.25 | The bands are the monitoring convention a risk team already reads. Reference-side bins keep the comparison fixed, and a constant feature returns zero instead of an error | Closed |
+| 31 | Report feature PSI beside score PSI and take the month status from the worse of the two | December shows why: spend_last_24h reaches 0.427 while the score stays at 0.014. A score-only page would have said stable and hidden a real input shift; a feature-only page would have raised a ticket every December | Closed |
+| 32 | Drift reference is the validation block; full test months only, June excluded | The validation block is the data the threshold was chosen on. June is a partial month on both sides of the split and would understate or overstate a monthly comparison | Closed |
 
 ## Open questions
 
@@ -50,6 +53,11 @@ that changes a published number belongs here.
   the cheaper model-only point.~~ **Answered:** the dashboard shows both, with the combined policy
   in the KPI row and the full policy table underneath, because the sensitivity table is what decides
   which one an issuer would run.
+- ~~Does a threshold fixed on validation stay calibrated on each later month?~~ **Answered:** the
+  score PSI against validation is at most 0.014 across six test months. The one flagged month,
+  December 2020, comes from spend_last_24h at 0.427 while the score stays at 0.014, so the flag is a
+  volume effect in a feature the model uses in interactions. Recall at the frozen threshold ranges
+  from 84.9% to 90.1%.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or

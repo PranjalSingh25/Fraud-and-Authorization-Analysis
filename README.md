@@ -292,6 +292,50 @@ suggested page and the rules that keep the numbers honest. No `.pbix` is committ
 that only Power BI Desktop can write could not be checked before publishing. The benchmark also
 writes a short memo, [`output/benchmark_memo.md`](output/benchmark_memo.md).
 
+## Phase 6: monitoring and controls
+
+Phases 1 to 5 are a one-time study. Phase 6 adds the checks that keep a policy honest once it is
+running: are the scores and inputs still like the data the model was fitted on, and do the declines
+fall evenly across the book.
+
+### Drift monitoring
+
+The model is frozen at the Phase 3 fit. Each full month of the test file is compared with the
+validation block on the score and on the features the model uses. The score uses the population
+stability index over decile bins taken from the reference, with the usual convention: under 0.10 is
+stable, 0.10 to 0.25 is a warning, and above 0.25 is drift. Kolmogorov-Smirnov gives a second view of
+the score. Each month also carries its operating point at the frozen Phase 3 threshold, so a score
+shift shows up as a change in declines, recall and net dollars.
+
+![Score and feature drift by month](output/figures/fig10_drift.png)
+
+| Month | Rows | Score PSI | KS | Highest feature PSI | Recall | False declines |
+|---|---|---|---|---|---|---|
+| 2020-07 | 85,848 | 0.002 | 0.019 | spend_last_24h 0.017 | 85.7% | 0.89% |
+| 2020-08 | 88,759 | 0.001 | 0.015 | spend_last_24h 0.021 | 90.1% | 0.93% |
+| 2020-09 | 69,533 | 0.001 | 0.014 | age 0.003 | 89.7% | 0.98% |
+| 2020-10 | 69,348 | 0.001 | 0.014 | spend_last_24h 0.011 | 88.8% | 1.02% |
+| 2020-11 | 72,635 | 0.003 | 0.024 | age 0.003 | 90.1% | 0.91% |
+| 2020-12 | 139,538 | 0.014 | 0.031 | spend_last_24h 0.427 | 84.9% | 0.86% |
+
+The score stays stable all year, with a maximum PSI of 0.014. December is the one flagged month, and
+the flag comes from a feature while the score stays put: spend_last_24h moves to 0.427 and the score
+moves to 0.014. December carries 139,538 test rows against 69k to 89k in the other months, and a
+24-hour spend window rises with transaction volume, so the feature is picking up the calendar. The
+score barely moves because the model leans on amount, category and hour, and the velocity feature
+sits in interactions that do not reorder December.
+
+That gap is the useful part of the page. A feature monitor alone would open a ticket on the spend
+window every December. A score monitor alone would have shown nothing. Reading both is what says the
+model is fine and the input shift is a volume effect. The operating point confirms it: recall in
+December is 84.9% against 85.7% in July, and net dollars fall because the month's fraud rate and mix
+differ while the threshold did not move.
+
+The memo and tables are [`output/drift_memo.md`](output/drift_memo.md), `drift_monthly.csv`,
+`drift_features.csv` and `drift_summary.csv`. This is a monitoring convention on synthetic data, so
+the exercise shows the method and the reading order. A real book would need a longer reference
+window and an alert tied to a decision rather than a line on a chart.
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
@@ -321,6 +365,9 @@ writes a short memo, [`output/benchmark_memo.md`](output/benchmark_memo.md).
   use PR AUC, recall at a fixed false-decline rate, and dollars.
 - Fraud loss and false-decline cost are configurable. Phase 4 varies them in a sensitivity table
   before any threshold is recommended.
+- Drift is measured with PSI over bins taken from the validation block, so the reference side sets
+  the deciles. A constant feature returns zero rather than an error. Feature drift is reported beside
+  score drift because an input can move without moving the decision.
 
 ## Repository
 
@@ -341,11 +388,12 @@ writes a short memo, [`output/benchmark_memo.md`](output/benchmark_memo.md).
 | `scripts/threshold.py` | Cost-based threshold, combined policy, bootstrap and sensitivity |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
 | `scripts/benchmark.py` | Excess fraud dollars per segment, priority list, benchmark memo |
+| `scripts/drift.py` | Monthly score and feature PSI, operating point and drift memo |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard from the tables |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 55 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold and benchmark arithmetic |
-| `output/` | Generated tables, nine figures, two memos and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, dashboard |
+| `tests/` | 63 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark and drift arithmetic |
+| `output/` | Generated tables, ten figures, three memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, dashboard |
 
 ## Reproduce
 
@@ -379,9 +427,12 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   generator, and closing a gap to the portfolio rate is a ceiling rather than a savings forecast.
 - State and city-size rankings do not transfer between periods. The benchmark reports them and the
   dashboard flags them, and neither belongs in a priority list.
+- The drift reference is one validation block of three months. A longer window would make the PSI
+  less sensitive to a single busy month, and the synthetic file has no real concept drift to find.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
-Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6 star
-upgrades.
+Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
+monitoring and controls (in progress): drift monitoring (done), fairness, reason codes, decision
+replay, interactive filters and merchant encoding remaining.

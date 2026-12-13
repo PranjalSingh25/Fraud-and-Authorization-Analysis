@@ -7,8 +7,8 @@ memory or from numbers typed by hand.*
 
 A card issuer sees about 5 frauds in every 1,000 transactions. The cost of missing one is the
 whole ticket; the cost of declining a good one is a lost margin plus customer friction. The
-business question is not "can we detect fraud" but "where is it concentrated, and what does a
-decline policy cost at the margin".
+business question here is where fraud is concentrated and what a decline policy costs at the
+margin, which is narrower than asking whether fraud can be detected.
 
 **Data.** Sparkov simulated credit-card transactions, 1.85M rows, January 2019 to December 2020,
 distributed on Kaggle. Synthetic. No real cardholder or issuer data.
@@ -78,6 +78,13 @@ Geography does not: the state ranking correlates at 0.18 between periods and the
 is negative, so both are reported and flagged rather than recommended. The gaps are a ceiling, not
 a savings forecast, because the generator created the concentration. The dashboard renders the
 benchmark, the policy result and the sensitivity table into one offline HTML file.
+
+**Phase 6, drift.** The frozen model was compared with the validation block month by month. The
+score holds at a PSI of 0.014 or less across six months, so the Phase 3 threshold stays calibrated
+on this book. December is the only flagged month, and the flag comes from spend_last_24h at 0.427
+while the score moves to 0.014. December carries 139,538 rows against 69k to 89k elsewhere, and a
+24-hour spend window grows with volume, so the feature is following the calendar. Reporting the
+feature and the score side by side is what separates a real decision shift from a busy month.
 
 ## 5. What I would do next
 
