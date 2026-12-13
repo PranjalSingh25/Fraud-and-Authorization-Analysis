@@ -7,10 +7,10 @@ approve/decline field, so every authorization decision is one this project simul
 rule or a model score. A legitimate transaction that gets declined is a false decline; a fraud that
 gets approved is a missed fraud.
 
-Phase 3 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
-baseline, two leakage-safe models scored on the held-out period, a one-page memo in
-[`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 4, the
-cost-based threshold, is next.
+Phase 4 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
+baseline, two leakage-safe models, a cost-based threshold with a sensitivity table, a one-page
+memo in [`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 5, the
+segment benchmark and dashboard, is next.
 
 ## The question
 
@@ -192,9 +192,60 @@ past average, age, city population, 24-hour spend and hour. The one-hour transac
 little. On this dataset the sequence features are not where the signal sits, which is a useful
 negative result rather than a reason to add more of them.
 
-Phase 4 chooses the threshold on dollars instead of a fixed false-decline rate, and tests a policy
-that combines a model score with the high-amount override. The scores are written to the database
-so that phase reuses them without refitting.
+## Phase 4: what a decline is worth
+
+Phase 3 picked thresholds at a fixed false-decline rate, which is an operational rule rather than
+a business one. Phase 4 picks the threshold that maximises net dollars on validation and scores the
+test file once. Net savings are fraud value caught times the issuer's loss share, minus the
+modelled false-decline cost. The bootstrap resamples cards rather than transactions, because a
+card's transactions are correlated.
+
+| Policy, test period | Declines | Fraud caught, count | Fraud caught, value | False declines | Net savings | 95% interval |
+|---|---|---|---|---|---|---|
+| Rule policy | 1.97% | 73.2% | 97.7% | 1.69% | $951,931 | $814k to $1,088k |
+| Model, fixed 1% false declines | 1.26% | 88.6% | 89.9% | 0.93% | $955,350 | $832k to $1,082k |
+| Model, cost-optimal | 0.64% | 86.1% | 87.8% | 0.31% | $976,445 | $855k to $1,101k |
+| Combined: score or amount >= $500 | 1.48% | 92.3% | 98.4% | 1.13% | $997,685 | $859k to $1,136k |
+
+![Threshold choice and held-out result](output/figures/fig8_threshold_cost.png)
+
+The combined policy has the best point estimate. It catches 92.3% of frauds and 98.4% of fraud
+value, produces 1.13% false declines against 1.69% for the rules, and projects $997,685 net. The
+cost-optimal model is the quieter option: it declines 0.64% of the book, false declines fall to
+0.31%, and it still projects $976,445. It gives up about $121k of caught fraud value against the
+combined policy but spends $18,290 on false-decline cost against $117,810.
+
+The intervals are wide enough that the ranking is directional. Differences between the four
+policies are a few percent of a projection whose cost terms are assumptions. What the data supports
+is that the model and the combined policy are at least as good as the rules, and that the combined
+policy catches almost all fraud value while declining fewer good transactions.
+
+The threshold also transfers. Against a threshold chosen with hindsight on the test file, the
+validation-chosen model loses $2,503 and the combined policy loses $526. That is the check that
+matters for overfitting, and it comes out clean.
+
+The sensitivity table re-chooses the threshold on validation under each cost set, then scores test.
+Figures are net savings on the test period.
+
+| Cost scenario | Rules | Model, 1% false declines | Model, cost-optimal | Combined |
+|---|---|---|---|---|
+| Base | $951,931 | $955,350 | $976,445 | $997,685 |
+| Low friction | $1,065,345 | $1,001,915 | $1,000,083 | $1,084,863 |
+| High friction | $638,897 | $822,204 | $948,420 | $771,540 |
+| Recovery 25% | $675,050 | $700,591 | $727,761 | $718,811 |
+| Recovery 50% | $398,169 | $445,832 | $479,785 | $441,186 |
+
+The ranking moves with the assumptions, which is the point of the table. When a false decline is
+expensive, the model's cheaper operating point wins and the combined policy falls behind because
+its $500 override declines too many good tickets. When false declines are cheap, the combined
+policy wins. Recovery lowers the value of each caught fraud, so the cost-optimal model declines
+less (0.50% against 0.64%) and edges ahead. The rules are never the best policy here, and they fall
+furthest behind when false declines are expensive ($638,897 against $948,420).
+
+One caveat on the combined policy: the $500 override treats a large legitimate purchase as suspect
+whatever the model score says. On a real book that is a candidate for step-up authentication rather
+than an outright decline, and this dataset has no fairness attributes with which to test disparate
+impact.
 
 ## Method notes
 
@@ -204,8 +255,13 @@ so that phase reuses them without refitting.
   once, after the policy was fixed.
 - Velocity features are past-only by construction and the property is tested. The test mutates a
   later transaction and checks that no earlier row's features move.
-- Model thresholds are chosen on validation at a fixed false-decline rate. Phase 4 replaces that
-  rule with a cost-based choice and reports the sensitivity.
+- Model thresholds are chosen on validation at a fixed false-decline rate in Phase 3, then by net
+  dollars in Phase 4. The test file is scored once under each fixed policy.
+- The Phase 4 interval resamples cards with replacement, not transactions. Transactions on one
+  card are correlated, and a transaction-level bootstrap would report an interval that is too
+  narrow.
+- The cost sensitivity re-chooses the threshold under each assumption set. Changing the costs and
+  keeping the base threshold would understate how much the answer depends on them.
 - Only segments with at least 1,852 transactions (0.1% of the book) are ranked, so a
   nine-transaction state cannot top a table.
 - Every segment carries its fraud rate, its share of fraud count and its share of fraud value. A
@@ -230,10 +286,11 @@ so that phase reuses them without refitting.
 | `scripts/rules.py` | Applies the rule decisions and scores them in dollars |
 | `scripts/features.py` | Builds the feature table and writes a feature summary |
 | `scripts/model.py` | Fits both models, sets thresholds on validation, scores test once |
+| `scripts/threshold.py` | Cost-based threshold, combined policy, bootstrap and sensitivity |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
-| `tests/` | 39 pytest cases: schema, hashing, split dates, leakage, decision and model arithmetic |
-| `output/` | Generated tables, seven figures, memo and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, report |
+| `tests/` | 48 pytest cases: schema, hashing, split dates, leakage, decision, model and threshold arithmetic |
+| `output/` | Generated tables, eight figures, memo and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report |
 
 ## Reproduce
 
@@ -259,8 +316,12 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   should not be quoted as the result.
 - Velocity features contribute little here. The generator decides most of the outcome from amount,
   category and hour, and a real portfolio would not have that shortcut.
+- The 95% intervals in Phase 4 overlap across policies. The dollar ranking is a point estimate, not
+  a statistically separated result.
+- The combined policy's $500 override is a hard rule. It declines large legitimate purchases and
+  would need a challenge step in production.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
-Phase 4 threshold and cost. Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.
+Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard. Phase 6 star upgrades.

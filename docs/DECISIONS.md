@@ -26,17 +26,25 @@ that changes a published number belongs here.
 | 19 | Build velocity features in SQL with every window ending at `1 PRECEDING` | A window that includes the current or a later row leaks the outcome. The property is tested by mutating a future transaction and comparing earlier features | Closed |
 | 20 | Fit logistic regression and histogram gradient boosting; set each threshold on validation at a 1% false-decline rate | Two models show whether the result depends on model class. The fixed false-decline rate makes the rule and model comparison operational, and keeps the choice off test | Closed |
 | 21 | Report the model where it wins and where it does not | The model halves false declines per fraud caught but only matches the rules on dollars ($3.4k apart). Suppressing the dollar parity would make the headline look better and the analysis wrong | Closed |
+| 22 | Phase 4 chooses the threshold by net dollars on validation, not by a fixed false-decline rate | A fixed rate is an operational convenience, not the business objective. The dollar optimum is 0.0090 and declines 0.64% of test | Closed |
+| 23 | Test a combined policy: model score OR amount >= $500 | The rules caught more fraud value and the model more frauds, so the combination was the obvious test. It catches 98.4% of value at 1.13% false declines, but the override is a hard rule that treats large good tickets as suspect | Closed |
+| 24 | Bootstrap over cards, not transactions | Transactions on one card are correlated; a transaction bootstrap would understate the interval. The test interval is $859k to $1.14M for the combined policy | Closed |
+| 25 | Report the overlapping intervals as a directional ranking | The point estimates differ by 2% to 5% while the intervals span roughly $280k. Claiming a statistically separated winner would overstate what 555,719 transactions can show | Closed |
 
 ## Open questions
 
 - ~~Does the fraud rate level shift between the training file and the test file?~~ **Answered:**
   0.579% in training, 0.386% in test (33% relative fall), while category rankings hold (r=1.00).
   Phase 4 now has to show whether a validation-chosen threshold still transfers.
-- How much does the false-decline friction term move the optimal threshold? Answer due in the
-  Phase 4 sensitivity table.
-- Does a combined policy (model score OR amount >= $500) beat either alone on dollars? The model
-  catches more frauds and the rule catches more value, so the combination is the obvious next test
-  in Phase 4.
+- ~~How much does the false-decline friction term move the optimal threshold?~~ **Answered:** at
+  high friction the model's optimal decline rate falls from 0.64% to 0.50%, and the combined
+  policy loses its edge ($771,540 against $948,420 for the model).
+- ~~Does a combined policy (model score OR amount >= $500) beat either alone on dollars?~~
+  **Answered at base costs:** yes by point estimate, $997,685 against $976,445, but not by a
+  separated interval. The answer flips under high friction.
+- Phase 5 has to decide whether the segment benchmark and dashboard use the combined policy or the
+  cheaper model-only point. Current lean is the combined policy for the headline and the model
+  point for the cost table.
 - Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
   would need target encoding with a time-aware scheme.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or

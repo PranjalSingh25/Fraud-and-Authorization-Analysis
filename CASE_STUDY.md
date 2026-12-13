@@ -25,7 +25,7 @@ segment-versus-portfolio benchmark.
 | 1 | Where is fraud concentrated? | segment table, five figures, one-page memo |
 | 2 | What does a simple rule cost? | rule table, dollar confusion matrix (done) |
 | 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines (done) |
-| 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI |
+| 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI (done) |
 | 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
 | 6 | What would production work need? | drift, fairness, explainability, replay |
 
@@ -60,8 +60,14 @@ gained $3,419 of net savings, so it wins on the review-queue trade and only matc
 dollars. Amount is close to a sufficient statistic in this generator, and a $500 floor already
 captures almost every large fraud. The validation PR AUC of 0.744 is not quoted as the result.
 
-**[after Phase 4]** Recommended threshold, expected net savings with a bootstrap interval, and a
-sensitivity table showing how the optimum moves with the cost assumptions.
+**Phase 4.** Choosing the threshold by net dollars on validation produced a model that declines
+0.64% of the test book and projects $976,445 net, with a 95% card-bootstrap interval of $855k to
+$1.10M. Adding a $500 amount override raised the point estimate and caught 98.4% of fraud value at
+1.13% false declines, for $997,685 net. The Phase 2 rules project $951,931. The intervals overlap,
+so the ranking is directional. Against a threshold chosen with hindsight on test, the
+validation-chosen model loses $2,503, which says the transfer is clean. Five cost scenarios show
+the ranking moving: expensive false declines favour the cheaper model point, cheap ones favour the
+combined policy, and recovery lowers the optimal decline rate.
 
 **[after Phase 5]** Segment benchmark and the dollar gap to the portfolio median, labelled an
 internal benchmark.

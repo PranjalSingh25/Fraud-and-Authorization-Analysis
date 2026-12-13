@@ -77,6 +77,40 @@ decisions:
   # Phase 3 sets each model's threshold on validation at this false-decline rate.
   # Phase 4 replaces the fixed rate with a cost-based choice.
   target_false_decline_rate: 0.01
+  bootstrap_iterations: 1000
+
+# ---------------------------------------------------------------------------
+# Phase 4 sensitivity. Each scenario is an ASSUMPTION set, not a measurement.
+# The threshold is re-chosen on validation under each set, then scored on test.
+# fraud_loss_share_of_amt and recovery_rate enter the model as the product
+# share * (1 - recovery), so they are not independent levers.
+# ---------------------------------------------------------------------------
+sensitivity:
+  - name: base
+    fraud_loss_share_of_amt: 1.0
+    recovery_rate: 0.0
+    false_decline_margin_pct: 0.018
+    false_decline_friction_usd: 4.00
+  - name: low_friction
+    fraud_loss_share_of_amt: 1.0
+    recovery_rate: 0.0
+    false_decline_margin_pct: 0.005
+    false_decline_friction_usd: 1.00
+  - name: high_friction
+    fraud_loss_share_of_amt: 1.0
+    recovery_rate: 0.0
+    false_decline_margin_pct: 0.050
+    false_decline_friction_usd: 15.00
+  - name: recovery_25
+    fraud_loss_share_of_amt: 1.0
+    recovery_rate: 0.25
+    false_decline_margin_pct: 0.018
+    false_decline_friction_usd: 4.00
+  - name: recovery_50
+    fraud_loss_share_of_amt: 1.0
+    recovery_rate: 0.50
+    false_decline_margin_pct: 0.018
+    false_decline_friction_usd: 4.00
 
 # ---------------------------------------------------------------------------
 # Modelling (Phase 3).

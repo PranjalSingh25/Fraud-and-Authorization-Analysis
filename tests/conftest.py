@@ -9,6 +9,7 @@ logic can all be exercised in a second.
 from __future__ import annotations
 
 import calendar
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -93,3 +94,59 @@ def fixture_db(fixture_files, tmp_path_factory) -> Path:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     return db
+
+
+MODEL_COLUMNS = (
+    "trans_num", "card_id", "ts", "unix_time", "amt", "category", "merchant",
+    "state", "city_pop", "age", "merch_km_from_home", "is_fraud", "split",
+    "source_file",
+)
+
+
+def _synthetic_model_rows() -> list[tuple]:
+    """Fit, validation and test blocks with a learnable but noisy fraud signal."""
+    rng = np.random.default_rng(11)
+    rows = []
+    blocks = [("fit", "2020-02-01", 400), ("validation", "2020-05-01", 200),
+              ("test", "2020-08-01", 200)]
+    for name, start, n in blocks:
+        hours = pd.date_range(start, periods=n, freq="3h")
+        cards = rng.integers(0, 40, n)
+        categories = rng.choice(["grocery_pos", "shopping_net", "misc_net", "gas_transport"], n)
+        amounts = np.round(rng.gamma(2.0, 45.0, n) + 5.0, 2)
+        night = hours.hour.isin([0, 1, 2, 3, 22, 23])
+        online = pd.Series(categories).str.endswith("_net").to_numpy()
+        p = np.clip(0.01 + 0.25 * online + 0.20 * night + 0.25 * (amounts > 150), 0, 0.9)
+        fraud = (rng.random(n) < p).astype(int)
+        for i in range(n):
+            rows.append((
+                f"{name[:2]}{i:05d}", f"card{cards[i]:03d}",
+                hours[i].strftime("%Y-%m-%d %H:%M:%S"), int(hours[i].timestamp()),
+                float(amounts[i]), categories[i], "m", "CA", 20000, 40.0, 10.0,
+                int(fraud[i]), "test" if name == "test" else "train", "synthetic.csv",
+            ))
+    return rows
+
+
+@pytest.fixture(scope="session")
+def model_ready(tmp_path_factory):
+    """A database with decisions, features and model scores, plus an output dir."""
+    db = tmp_path_factory.mktemp("model") / "fraud.db"
+    conn = sqlite3.connect(db)
+    conn.executescript((ROOT / "sql" / "01_schema.sql").read_text(encoding="utf-8"))
+    conn.executemany(
+        f"INSERT INTO transactions ({', '.join(MODEL_COLUMNS)}) "
+        f"VALUES ({', '.join('?' * len(MODEL_COLUMNS))})",
+        _synthetic_model_rows(),
+    )
+    conn.commit()
+    conn.close()
+
+    out = tmp_path_factory.mktemp("model_out")
+    for script in ("rules.py", "features.py", "model.py"):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+    return db, out

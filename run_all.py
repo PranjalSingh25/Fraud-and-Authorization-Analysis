@@ -1,7 +1,7 @@
 """
 run_all.py: rebuild the database and every generated output.
 
-    python run_all.py                 # load, gate, rules, features, models, report
+    python run_all.py                 # load, gate, rules, features, models, threshold, report
     python run_all.py --report-only   # skip the load (database already built)
     python run_all.py --skip-checks   # NOT for published figures
 
@@ -22,6 +22,7 @@ CHECKS = ("checks.py", "data-quality gate (sql/05_checks.sql)")
 RULES = ("rules.py", "rule decisions and dollar confusion matrix")
 FEATURES = ("features.py", "past-only velocity features")
 MODELS = ("model.py", "leakage-safe models and test scores")
+THRESHOLD = ("threshold.py", "cost-based threshold and sensitivity")
 REPORT = ("report.py", "segments, figures and memo")
 
 
@@ -46,6 +47,7 @@ def main() -> int:
     steps.append(RULES)
     steps.append(FEATURES)
     steps.append(MODELS)
+    steps.append(THRESHOLD)
     steps.append(REPORT)
 
     for script, description in steps:
@@ -60,6 +62,7 @@ def main() -> int:
     print("  memo    : output/memo.md")
     print("  rules   : output/tables/rule_performance.csv")
     print("  models  : output/tables/model_performance.csv")
+    print("  phase 4 : output/tables/phase4_summary.csv")
     return 0
 
 
