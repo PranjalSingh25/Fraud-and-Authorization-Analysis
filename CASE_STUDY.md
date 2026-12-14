@@ -1,8 +1,5 @@
 # Case study: fraud analytics and simulated authorization decisions
 
-*Living draft. Sections marked **[after Phase N]** are filled from generated output, never from
-memory or from numbers typed by hand.*
-
 ## 1. Context
 
 A card issuer sees about 5 frauds in every 1,000 transactions. The cost of missing one is the
@@ -23,10 +20,10 @@ segment-versus-portfolio benchmark.
 |---|---|---|
 | 0 | Is the data clean and safe to use? | schema, hashed card id, SQL quality gate |
 | 1 | Where is fraud concentrated? | segment table, five figures, one-page memo |
-| 2 | What does a simple rule cost? | rule table, dollar confusion matrix (done) |
-| 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines (done) |
-| 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI (done) |
-| 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo (done) |
+| 2 | What does a simple rule cost? | rule table, dollar confusion matrix |
+| 3 | Does a model beat the rules? | time-split comparison, PR AUC, recall at fixed false declines |
+| 4 | At what score should we decline? | threshold curve, sensitivity table, bootstrap CI |
+| 5 | Which segments lag the portfolio? | gap analysis, Power BI dashboard, executive memo |
 | 6 | What would production work need? | drift, fairness, explainability, replay |
 
 ## 3. Method decisions that matter
@@ -43,8 +40,12 @@ segment-versus-portfolio benchmark.
 
 ## 4. Findings
 
-**[after Phase 1]** Segment concentration, with the fraud rate, the share of fraud value and the
-segment's rank. One chart per finding.
+**Phase 1.** Transactions of $250 or more were 2.9% of the book and 98% of fraud value, and the
+22:00 hour ran at 5.0x the 0.52% portfolio rate. `shopping_net`, `misc_net` and `grocery_pos` held
+75% of fraud dollars, with `shopping_net` alone at 43%. Geography, age and city size separated
+little: the top states sat close to the portfolio rate, and city-size bands ran from 0.49% to
+0.55%. Category rates correlated at 1.00 between the two periods while the overall rate fell 33%,
+so the ranking travels and the level does not.
 
 **Phase 2.** Three rules (amount >= $500; night and amount >= $250; high-risk category and amount
 >= $250) declined 1.97% of the test book, caught 73.2% of frauds and 97.7% of fraud value, and
@@ -120,11 +121,12 @@ before the script runs, and the file keeps its no-network rule.
 once category is in the model? Merchant is high-cardinality and the names look synthetic, so it was
 tested as a smoothed target encoding built from earlier rows only. The Phase 3 model was refit with
 and without it. Validation average precision falls from 0.7439 to 0.6966, with a bootstrap mean
-change of -0.0465 and a card-bootstrap interval of -0.0927 to +0.0033, so the feature stays out. Test average precision rises
-from 0.6504 to 0.6699, and that disagreement is the interesting part: taking the block that flatters
-the feature would invert the protocol every earlier choice followed. The encoded fit rate correlates
-0.79 with the observed test rate, and the strongest merchant falls from 2.41% on fit to 0.88% on
-test, which reads as the generator's assignment rather than a stable merchant effect.
+change of -0.0465 and a card-bootstrap interval of -0.0927 to +0.0033, so the feature stays out.
+Test average precision rises from 0.6504 to 0.6699, and that disagreement is the interesting part:
+taking the block that flatters the feature would invert the protocol every earlier choice followed.
+The encoded fit rate correlates 0.79 with the observed test rate, and the strongest merchant falls
+from 2.41% on fit to 0.88% on test, which reads as the generator's assignment rather than a stable
+merchant effect.
 
 ## 5. What I would do next
 

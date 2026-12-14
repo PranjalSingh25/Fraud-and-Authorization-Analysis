@@ -148,7 +148,7 @@ The cost assumptions behind that table:
 Phase 4 varies both terms and shows how far the answer moves. Under these values the policy is
 worth $951,931 on the test period against doing nothing, which is a projection rather than money
 saved. On validation the same policy declined 2.12% of transactions, caught 74.8% of frauds by
-count and 97.9% by value, and cost $550,763 net, so the test result is not a lucky cut.
+count and 97.9% by value, and was worth $550,763 net, so the test result is not a lucky cut.
 
 The policy still declines 9,366 legitimate transactions and lets 575 frauds through. Phase 3 asks
 whether a model can improve on that trade.
@@ -448,10 +448,11 @@ a bootstrap over cards puts an interval on the average-precision change.
 ![Merchant encoded rate and average precision](output/figures/fig14_merchant.png)
 
 Validation average precision falls from 0.7439 to 0.6966. The bootstrap mean change is -0.0465 with
-an interval of -0.0927 to +0.0033, so the encoding does not clear the bar for adoption. Test average precision rises by 0.0195, which is
-the awkward part: the two blocks disagree. The choice is made on validation, so the feature stays
-out. A test gain cannot rescue a feature that lost on the block used to decide, and reading it as
-support would invert the protocol the rest of the project follows.
+an interval of -0.0927 to +0.0033, so the encoding does not clear the bar for adoption. Test
+average precision rises by 0.0195, which is the awkward part: the two blocks disagree. The choice
+is made on validation, so the feature stays out. A test gain cannot rescue a feature that lost on
+the block used to decide, and reading it as support would invert the protocol the rest of the
+project follows.
 
 The scatter shows why the feature is unreliable here. The encoded fit rate and the observed test rate
 have a correlation of 0.79, and the highest encoded merchant, fraud_Herman, Treutel and Dickens, falls
@@ -482,11 +483,9 @@ category already carries the merchant signal the model can use.
 - The benchmark's train and test columns use each period's own fraud-value rate, so they do not add
   up to the pooled excess. The split columns answer whether a gap is stable between periods, and
   the pooled column answers how large it is over the whole book.
-- The benchmark ranks only segments above the size floor: 0.1% of the book, or 1,852 transactions.
-  Segments below it stay in `benchmark_segments.csv` with `size_ok = FALSE` and never enter a
-  priority list or the dashboard tabs.
-- Only segments with at least 1,852 transactions (0.1% of the book) are ranked, so a
-  nine-transaction state cannot top a table.
+- The benchmark ranks only segments with at least 1,852 transactions, 0.1% of the book. Segments
+  below the floor stay in `benchmark_segments.csv` with `size_ok = FALSE` and never enter a
+  priority list or the dashboard tabs, so a nine-transaction state cannot top a table.
 - Every segment carries its fraud rate, its share of fraud count and its share of fraud value. A
   segment can look small by count and hold most of the dollars.
 - Accuracy is not reported. At a 0.5% base rate it mostly measures the majority class. Later phases
@@ -600,7 +599,7 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   upgrade.
 - The path credit can be extreme because the model's raw scores are extreme, so a local reason
   reports its share of the row's movement and the percentage is more useful than the raw value.
-- The merchant list is synthetic and nearly every name starts with `fraud_`. The generator decides
+- The merchant list is synthetic and every name starts with `fraud_`. The generator decides
   which merchants see fraud, so the tested encoding partly measures the generator, not merchant
   risk. Its rejection is a result on this file and would need a real merchant master to revisit.
 - The policy registry is a CSV committed with the output. It is append-only by convention, not by
@@ -611,16 +610,12 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   only by rerunning the pipeline on the Kaggle files.
 - The dashboard filters are a reading aid. They do not recompute a metric, and the fairness selector
   changes the table while the chart below stays on the combined policy.
-- The merchant rate is a target encoding built from earlier rows only, with a 100-row smoothing
-  prior. It is chosen on validation, where it loses, so it stays out of the model even though the
-  test block shows a gain. Switching blocks to keep a positive result is the failure the split
-  protocol exists to prevent.
 
 ## Roadmap
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
-monitoring and controls (done): drift monitoring (done), fairness (done), reason codes
-(done), decision replay and versioning (done), interactive dashboard filters (done), merchant
-encoding (done). Repository hardening is done: CI on push and pull request, packaging with a pinned
-scikit-learn, an MIT licence and a saved model artifact that explain loads instead of refitting.
+monitoring and controls (done): drift monitoring, fairness, reason codes, decision replay and
+versioning, interactive dashboard filters and merchant encoding. Repository hardening is done: CI
+on push and pull request, packaging with a pinned scikit-learn, an MIT licence and a saved model
+artifact that explain loads instead of refitting.
