@@ -108,8 +108,11 @@ def prepare(df: pd.DataFrame, split: str, salt: str,
     # The source carries both a calendar timestamp and epoch seconds, but its
     # unix_time is offset by seven years and drifts by a day, so ordering by it
     # disagrees with calendar time on some cards. Rebuild the epoch from the
-    # timestamp, and record the source offset so the change is auditable.
-    ts_epoch = ts.astype("int64") // 10**9
+    # timestamp, and record the source offset so the change is auditable. The
+    # conversion is pinned to seconds because pandas 3 keeps datetimes at
+    # microsecond resolution by default, not nanoseconds, so reading the raw
+    # int64 would be 1000x too small.
+    ts_epoch = ts.astype("datetime64[s]").astype("int64")
     source_offset = ts_epoch - df["unix_time"].astype("int64")
     offset_min, offset_max = int(source_offset.min()), int(source_offset.max())
     if max(abs(offset_min), abs(offset_max)) > 60:
