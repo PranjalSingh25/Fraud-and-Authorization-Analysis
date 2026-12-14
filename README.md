@@ -546,7 +546,7 @@ category already carries the merchant signal the model can use.
 | `scripts/merchant.py` | Time-aware merchant target encoding, block comparison and memo |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard with live filters |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 94 pytest cases: schema, hashing, split dates, leakage, decision, model, artifacts, threshold, benchmark, drift, fairness, explanation, replay, dashboard and merchant tests |
+| `tests/` | 95 pytest cases: schema, hashing, split dates, leakage, decision, model, artifacts, threshold, benchmark, drift, fairness, explanation, replay, dashboard and merchant tests |
 | `output/` | Generated tables, fourteen figures, seven memos and `headline_findings.csv` |
 | `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, merchant, dashboard |
 | `.github/workflows/ci.yml` | Runs the test suite on every push and pull request |

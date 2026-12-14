@@ -92,6 +92,16 @@ def read_source(path: Path) -> pd.DataFrame:
     return df
 
 
+def epoch_seconds(ts: pd.Series) -> pd.Series:
+    """Whole seconds since 1970 UTC, whatever resolution pandas parsed into.
+
+    pandas 2 stores naive datetimes as nanoseconds and pandas 3 as
+    microseconds, so reading the raw int64 is only correct on one of them.
+    Asking for seconds explicitly makes the conversion version-independent.
+    """
+    return ts.astype("datetime64[s]").astype("int64")
+
+
 def prepare(df: pd.DataFrame, split: str, salt: str,
             source_name: str) -> tuple[pd.DataFrame, dict[str, int]]:
     df = df.copy()
@@ -108,11 +118,8 @@ def prepare(df: pd.DataFrame, split: str, salt: str,
     # The source carries both a calendar timestamp and epoch seconds, but its
     # unix_time is offset by seven years and drifts by a day, so ordering by it
     # disagrees with calendar time on some cards. Rebuild the epoch from the
-    # timestamp, and record the source offset so the change is auditable. The
-    # conversion is pinned to seconds because pandas 3 keeps datetimes at
-    # microsecond resolution by default, not nanoseconds, so reading the raw
-    # int64 would be 1000x too small.
-    ts_epoch = ts.astype("datetime64[s]").astype("int64")
+    # timestamp, and record the source offset so the change is auditable.
+    ts_epoch = epoch_seconds(ts)
     source_offset = ts_epoch - df["unix_time"].astype("int64")
     offset_min, offset_max = int(source_offset.min()), int(source_offset.max())
     if max(abs(offset_min), abs(offset_max)) > 60:

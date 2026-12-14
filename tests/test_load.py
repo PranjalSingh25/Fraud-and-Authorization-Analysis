@@ -8,6 +8,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from scripts.load_data import epoch_seconds
+
 EXPECTED_COLUMNS = {
     "trans_num", "card_id", "ts", "unix_time", "amt", "category", "merchant",
     "state", "city_pop", "age", "merch_km_from_home", "is_fraud", "split",
@@ -82,3 +84,11 @@ def test_load_audit_recorded(conn):
     rows = conn.execute("SELECT source_file, rows_loaded, fraud_rows FROM load_audit").fetchall()
     assert len(rows) == 2
     assert all(r[1] > 0 for r in rows)
+
+
+def test_epoch_seconds_does_not_depend_on_datetime_resolution():
+    ts = pd.to_datetime(["2019-03-01 00:00:00", "2020-06-21 13:45:10"])
+    expected = [1551398400, 1592747110]
+    for resolution in ("datetime64[s]", "datetime64[ms]", "datetime64[us]", "datetime64[ns]"):
+        assert epoch_seconds(ts.astype(resolution)).tolist() == expected
+
