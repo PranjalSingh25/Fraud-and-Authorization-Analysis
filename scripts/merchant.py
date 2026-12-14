@@ -1,7 +1,7 @@
 """
 merchant.py: does merchant identity add anything beyond category?
 
-    python scripts/merchant.py
+    python -m scripts.merchant
 
 The open question from Phase 1 is whether the `merchant` field is informative
 once `category` is in the model. Merchant is high-cardinality, so it enters as a
@@ -52,9 +52,9 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+from scripts import model as M
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import model as M  # noqa: E402
 
 NAVY = "#1b3a5c"
 TEAL = "#2a7f62"

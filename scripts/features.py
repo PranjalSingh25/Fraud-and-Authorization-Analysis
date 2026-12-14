@@ -1,7 +1,7 @@
 """
 features.py: build the past-only feature table.
 
-    python scripts/features.py
+    python -m scripts.features
 
 Applies sql/03_features.sql and writes a feature summary. The leakage guarantee
 is in the SQL (every window ends at 1 PRECEDING) and is tested in

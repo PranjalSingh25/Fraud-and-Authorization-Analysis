@@ -1,7 +1,7 @@
 """
 dashboard.py: Phase 5 and Phase 6 dashboard.
 
-    python scripts/dashboard.py
+    python -m scripts.dashboard
 
 Builds a single self-contained HTML file from the generated tables. No CDN, no
 fetch calls, so it opens offline from the repository. Images are embedded as

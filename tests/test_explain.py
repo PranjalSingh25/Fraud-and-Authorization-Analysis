@@ -15,14 +15,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.ensemble import HistGradientBoostingClassifier
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import explain  # noqa: E402
+from scripts import explain
 
 
 @pytest.fixture(scope="module")
@@ -30,7 +30,7 @@ def explain_run(model_ready):
     db, out = model_ready
     for script in ("report.py", "threshold.py", "explain.py"):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            [sys.executable, "-m", f"scripts.{Path(script).stem}", "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode == 0, result.stdout + result.stderr
@@ -176,4 +176,32 @@ def test_explain_run_writes_tables_that_match_the_declines(explain_run):
     assert reasons["top_reason_family"].notna().all()
     memo = (out / "explain_memo.md").read_text(encoding="utf-8")
     assert "Additivity check" in memo
+    assert "serialized artifact" in memo
     assert "\u2014" not in memo
+
+
+def test_explain_refuses_an_artifact_from_another_scikit_learn_version(
+        explain_run, tmp_path):
+    db, out = explain_run
+    artifact = joblib.load(db.parent / "models" / "hist_gradient_boosting.joblib")
+    artifact["sklearn_version"] = "0.0.0"
+    bad = tmp_path / "old.joblib"
+    joblib.dump(artifact, bad)
+    result = subprocess.run(
+        [sys.executable, "-m", "scripts.explain", "--db", str(db),
+         "--out", str(out), "--model", str(bad)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "scikit-learn 0.0.0" in result.stdout + result.stderr
+
+
+def test_explain_refuses_a_missing_artifact(explain_run, tmp_path):
+    db, out = explain_run
+    result = subprocess.run(
+        [sys.executable, "-m", "scripts.explain", "--db", str(db), "--out", str(out),
+         "--model", str(tmp_path / "missing.joblib")],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "No model artifact" in result.stdout + result.stderr

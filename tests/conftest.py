@@ -86,7 +86,7 @@ def fixture_db(fixture_files, tmp_path_factory) -> Path:
     """Load the fixture through the real loader, exactly as run_all.py does."""
     db = tmp_path_factory.mktemp("db") / "fraud.db"
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "load_data.py"),
+        [sys.executable, "-m", "scripts.load_data",
          "--train", str(fixture_files["train"]),
          "--test", str(fixture_files["test"]),
          "--db", str(db)],
@@ -145,7 +145,7 @@ def model_ready(tmp_path_factory):
     out = tmp_path_factory.mktemp("model_out")
     for script in ("rules.py", "features.py", "model.py"):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            [sys.executable, "-m", f"scripts.{Path(script).stem}", "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode == 0, result.stdout + result.stderr

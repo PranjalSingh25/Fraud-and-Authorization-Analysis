@@ -1,7 +1,7 @@
 """
 report.py: apply the segment SQL, draw the Phase 1 charts, write the memo.
 
-    python scripts/report.py
+    python -m scripts.report
 
 Inputs : data/fraud.db (built by load_data.py, gated by checks.py)
 Outputs: output/tables/*.csv, output/figures/*.png, output/memo.md,

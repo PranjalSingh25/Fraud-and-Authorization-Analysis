@@ -11,12 +11,13 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn import __version__ as SKLEARN_VERSION
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from model import metrics, threshold_at_fdr  # noqa: E402
+from scripts.model import blocks, load_frame, load_params, metrics, threshold_at_fdr
 
 ROOT = Path(__file__).resolve().parents[1]
 def test_threshold_hits_target_false_decline_rate():
@@ -79,3 +80,29 @@ def test_performance_columns_are_consistent(model_ready):
     assert ((frame["false_decline_rate_pct"] >= 0) & (frame["false_decline_rate_pct"] <= 100)).all()
     assert (frame["net_savings_usd"]
             - (frame["fraud_loss_avoided_usd"] - frame["false_decline_cost_usd"])).abs().max() < 0.01
+
+
+def test_model_artifacts_are_saved_next_to_the_database(model_ready):
+    db, _ = model_ready
+    params = load_params(ROOT / "config" / "params.yaml")
+    for name in ("logistic_regression", "hist_gradient_boosting"):
+        path = db.parent / "models" / f"{name}.joblib"
+        assert path.exists()
+        artifact = joblib.load(path)
+        assert artifact["model_name"] == name
+        assert artifact["sklearn_version"] == SKLEARN_VERSION
+        assert artifact["features"] == params["model"]["features"]
+        assert artifact["categorical"] == params["model"]["categorical"]
+        assert artifact["fit_rows"] > 0
+
+    artifact = joblib.load(db.parent / "models" / "hist_gradient_boosting.joblib")
+    frame = blocks(load_frame(db, params))["test"]
+    scores = artifact["pipeline"].predict_proba(frame[artifact["features"]])[:, 1]
+    with sqlite3.connect(db) as conn:
+        stored = pd.read_sql_query(
+            "SELECT trans_num, score FROM model_scores "
+            "WHERE model = 'hist_gradient_boosting' AND split = 'test'", conn)
+    joined = pd.DataFrame({"trans_num": frame["trans_num"].to_numpy(),
+                           "replay": scores}).merge(stored, on="trans_num")
+    assert len(joined) == len(stored)
+    assert (joined["replay"] - joined["score"]).abs().max() < 1e-9

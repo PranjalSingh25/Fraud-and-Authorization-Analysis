@@ -1,9 +1,10 @@
 # Why the model declines
 
-The Phase 3 gradient-boosting model is refit on the same fit block and checked against
-the stored test scores before any explanation is produced. Each split along a row's
-path credits the split feature with the change in the raw score between the parent and
-child node. The credits plus the baseline add up to the model's raw score.
+The Phase 3 gradient-boosting model is loaded from `data\models\hist_gradient_boosting.joblib` (scikit-learn
+1.6.1) and checked against the stored test scores before any explanation is
+produced. Each split along a row's path credits the split feature with the change in
+the raw score between the parent and child node. The credits plus the baseline add
+up to the model's raw score.
 
 TreeSHAP was tried first and rejected. On this scikit-learn version its base value for
 a HistGradientBoostingClassifier disagreed with the model's own baseline by a wide
@@ -54,8 +55,10 @@ on, and a reason code that says so is honest even when it is unsurprising.
 
 - The path method explains this model's score. It is not a causal statement about
   fraud, and correlated features can split or share a movement.
-- The model is refit for this page. It reproduces the stored scores on this book, but a
-  production system would persist one artefact and explain that exact artefact.
+- The explanation runs on the serialized artifact, pinned to scikit-learn 1.6.1.
+  The path method reads private tree fields, so a different version can change the
+  attribution code or the model format. The script refuses a version mismatch instead
+  of guessing.
 - The raw scores are extremely confident, so probability differences saturate near 0
   and 1. The shares remain readable where the probabilities do not.
 - The reason strings are review aids. They are not adverse-action notices and have not

@@ -1,7 +1,7 @@
 """
 drift.py: Phase 6 monitoring of score and feature drift.
 
-    python scripts/drift.py
+    python -m scripts.drift
 
 The model is frozen at the Phase 3 fit. This script asks whether the rows it is
 scored on still look like the validation block. Two measures per month:

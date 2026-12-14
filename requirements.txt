@@ -1,9 +1,15 @@
 # Requirements: the pipeline runs on the standard scientific Python stack.
 # No Kaggle CLI is needed to run the analysis; it is only convenient for the
 # download step documented in the README.
+#
+# scikit-learn is pinned to the version the project was tested on. explain.py
+# reads the private tree fields (_predictors, _baseline_prediction), so a minor
+# upgrade can change the attribution code or the serialized model format.
 pandas>=2.0
 numpy>=1.24
-scikit-learn>=1.3
+scikit-learn==1.6.1
+scipy>=1.10
 PyYAML>=6.0
 matplotlib>=3.7
+joblib>=1.3
 pytest>=7.4

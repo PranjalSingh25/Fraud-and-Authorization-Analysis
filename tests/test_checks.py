@@ -9,11 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKS = ROOT / "scripts" / "checks.py"
 
 
 def run_checks(db: Path, out: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(CHECKS), "--db", str(db), "--out", str(out)],
+    return subprocess.run([sys.executable, "-m", "scripts.checks", "--db", str(db), "--out", str(out)],
                           cwd=ROOT, capture_output=True, text=True)
 
 

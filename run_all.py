@@ -36,7 +36,8 @@ DASHBOARD = ("dashboard.py", "self-contained HTML dashboard")
 
 def run(script: str, description: str) -> int:
     print(f"\n=== {script} | {description} " + "=" * max(0, 46 - len(description)))
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script)], cwd=ROOT).returncode
+    module = f"scripts.{Path(script).stem}"
+    return subprocess.run([sys.executable, "-m", module], cwd=ROOT).returncode
 
 
 def main() -> int:
@@ -77,6 +78,7 @@ def main() -> int:
     print("  memo    : output/memo.md")
     print("  rules   : output/tables/rule_performance.csv")
     print("  models  : output/tables/model_performance.csv")
+    print("  artifacts: data/models/*.joblib")
     print("  phase 4 : output/tables/phase4_summary.csv")
     print("  phase 5 : output/tables/benchmark_summary.csv")
     print("  drift   : output/tables/drift_summary.csv")

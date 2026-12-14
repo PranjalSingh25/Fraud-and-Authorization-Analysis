@@ -1,12 +1,14 @@
 """
 explain.py: what pushes a score up, and short reasons for each decline.
 
-    python scripts/explain.py
+    python -m scripts.explain
 
-The Phase 3 model is refit with the same blocks and checked against the stored
-test scores before anything is explained. If the refit does not reproduce the
-scores, the script stops, because reasons for a different model would be worse
-than no reasons.
+The Phase 3 gradient-boosting pipeline is loaded from the joblib artifact that
+model.py wrote next to the database, then checked against the stored test scores
+before anything is explained. If the artifact does not reproduce the scores, the
+script stops, because reasons for a different model would be worse than no
+reasons. The artifact records the scikit-learn version and the feature list, and
+both are verified on load.
 
 The attribution is the path method for tree ensembles. Every split on the way to
 a leaf moves the raw score by the difference between the child and parent node
@@ -39,17 +41,19 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
+from sklearn import __version__ as SKLEARN_VERSION
 from sklearn.metrics import average_precision_score
 
+from scripts import model as M
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import model as M  # noqa: E402
 
 NAVY = "#1b3a5c"
 TEAL = "#2a7f62"
@@ -77,6 +81,23 @@ def show(path: Path) -> str:
 def load_params(path: Path) -> dict:
     with open(path, encoding="utf-8") as fh:
         return yaml.safe_load(fh)
+
+
+def load_artifact(path: Path, params: dict) -> dict:
+    """Load the serialized pipeline and reject anything that does not match this run."""
+    if not path.exists():
+        sys.exit(f"No model artifact at {show(path)}. Run python -m scripts.model first.")
+    payload = joblib.load(path)
+    if not isinstance(payload, dict) or "pipeline" not in payload:
+        sys.exit(f"{show(path)} is not a model artifact written by scripts/model.py.")
+    version = payload.get("sklearn_version")
+    if version != SKLEARN_VERSION:
+        sys.exit(f"The artifact was written with scikit-learn {version}, but "
+                 f"{SKLEARN_VERSION} is installed. Refit with python -m scripts.model.")
+    expected = list(params["model"]["features"])
+    if list(payload.get("features", [])) != expected:
+        sys.exit(f"The artifact features do not match config/params.yaml.")
+    return payload
 
 
 def column_family(name: str, categorical: list[str]) -> str:
@@ -250,7 +271,8 @@ def figure(global_frame: pd.DataFrame, reasons: pd.DataFrame, out: Path) -> None
 
 
 def memo(global_frame: pd.DataFrame, reasons: pd.DataFrame, sample_rows: int,
-         threshold: float, base: float, gap: float, out: Path) -> None:
+         threshold: float, base: float, gap: float, artifact_label: str,
+         version: str, out: Path) -> None:
     top = global_frame.iloc[0]
     leaders = ", ".join(f"{row.reason_family} {row.share_pct:.1f}%"
                         for row in global_frame.iloc[1:5].itertuples())
@@ -260,10 +282,11 @@ def memo(global_frame: pd.DataFrame, reasons: pd.DataFrame, sample_rows: int,
     lines = [
         "# Why the model declines",
         "",
-        "The Phase 3 gradient-boosting model is refit on the same fit block and checked against",
-        "the stored test scores before any explanation is produced. Each split along a row's",
-        "path credits the split feature with the change in the raw score between the parent and",
-        "child node. The credits plus the baseline add up to the model's raw score.",
+        f"The Phase 3 gradient-boosting model is loaded from `{artifact_label}` (scikit-learn",
+        f"{version}) and checked against the stored test scores before any explanation is",
+        "produced. Each split along a row's path credits the split feature with the change in",
+        "the raw score between the parent and child node. The credits plus the baseline add",
+        "up to the model's raw score.",
         "",
         "TreeSHAP was tried first and rejected. On this scikit-learn version its base value for",
         "a HistGradientBoostingClassifier disagreed with the model's own baseline by a wide",
@@ -313,8 +336,10 @@ def memo(global_frame: pd.DataFrame, reasons: pd.DataFrame, sample_rows: int,
         "",
         "- The path method explains this model's score. It is not a causal statement about",
         "  fraud, and correlated features can split or share a movement.",
-        "- The model is refit for this page. It reproduces the stored scores on this book, but a",
-        "  production system would persist one artefact and explain that exact artefact.",
+        f"- The explanation runs on the serialized artifact, pinned to scikit-learn {version}.",
+        "  The path method reads private tree fields, so a different version can change the",
+        "  attribution code or the model format. The script refuses a version mismatch instead",
+        "  of guessing.",
         "- The raw scores are extremely confident, so probability differences saturate near 0",
         "  and 1. The shares remain readable where the probabilities do not.",
         "- The reason strings are review aids. They are not adverse-action notices and have not",
@@ -331,6 +356,8 @@ def main() -> int:
     parser.add_argument("--db", type=Path, default=ROOT / "data" / "fraud.db")
     parser.add_argument("--out", type=Path, default=ROOT / "output")
     parser.add_argument("--sample", type=int, default=5000)
+    parser.add_argument("--model", type=Path, default=None,
+                        help="artifact path (default: next to the database)")
     args = parser.parse_args()
 
     if not args.db.exists():
@@ -351,9 +378,13 @@ def main() -> int:
     threshold = float(performance.loc["combined", "validation_threshold"])
     floor = float(params["rules"]["amount_usd"])
 
+    artifact_path = args.model or (args.db.parent / "models"
+                                   / "hist_gradient_boosting.joblib")
+    artifact = load_artifact(artifact_path, params)
+    pipeline = artifact["pipeline"]
+
     frame = M.load_frame(args.db, params)
     parts = M.blocks(frame)
-    pipeline = M.fit_models(parts["fit"], params)["hist_gradient_boosting"]
     prep = pipeline.named_steps["prep"]
     clf = pipeline.named_steps["clf"]
     names = list(prep.get_feature_names_out())
@@ -367,9 +398,9 @@ def main() -> int:
     joined = test[["trans_num"]].assign(recomputed=recomputed).merge(stored, on="trans_num")
     gap = float((joined["recomputed"] - joined["score"]).abs().max())
     if gap > 1e-6:
-        sys.exit(f"Refit does not reproduce the stored scores (max gap {gap:.6f}). "
+        sys.exit(f"The artifact does not reproduce the stored scores (max gap {gap:.6f}). "
                  "Explain the model that produced model_scores.")
-    print(f"  refit matches stored scores, max gap {gap:.2e}")
+    print(f"  {show(artifact_path)} matches stored scores, max gap {gap:.2e}")
 
     sample = parts["validation"].sample(n=min(args.sample, len(parts["validation"])),
                                        random_state=params["model"]["random_state"])
@@ -393,7 +424,8 @@ def main() -> int:
     print(f"  wrote {show(tables / 'decline_reasons.csv')}")
 
     figure(global_frame, reasons, figures)
-    memo(global_frame, reasons, len(sample), threshold, base, additivity, args.out)
+    memo(global_frame, reasons, len(sample), threshold, base, additivity,
+         show(artifact_path), artifact["sklearn_version"], args.out)
 
     top = global_frame.iloc[0]
     print(f"\nExplain: {len(declined):,} declines, top family {top['reason_family']} "

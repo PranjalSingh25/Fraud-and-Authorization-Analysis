@@ -1,7 +1,7 @@
 """
 rules.py: Phase 2 rule baseline and simulated authorization decisions.
 
-    python scripts/rules.py
+    python -m scripts.rules
 
 Applies sql/04_decisions.sql, writes one decision row per transaction, then scores
 the rules on the validation block and on the held-out test file. Thresholds come

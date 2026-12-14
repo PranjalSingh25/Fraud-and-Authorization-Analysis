@@ -20,8 +20,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import fairness  # noqa: E402
+from scripts import fairness
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +28,7 @@ def fairness_run(model_ready, tmp_path_factory):
     db, out = model_ready
     for script in ("report.py", "threshold.py", "fairness.py"):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            [sys.executable, "-m", f"scripts.{Path(script).stem}", "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode == 0, result.stdout + result.stderr

@@ -1,7 +1,7 @@
 """
 fairness.py: who carries the false declines.
 
-    python scripts/fairness.py
+    python -m scripts.fairness
 
 The analysis asks a narrow question. At a fixed policy, does a group of
 transactions lose more legitimate purchases than the book as a whole? The

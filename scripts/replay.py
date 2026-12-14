@@ -1,7 +1,7 @@
 """
 replay.py: replay a frozen policy, and keep a registry of every version.
 
-    python scripts/replay.py
+    python -m scripts.replay
 
 Phase 4 chose the policy once. This page proves that the choice can be replayed
 later: the threshold, the amount floor, the costs and the model name are frozen
@@ -40,9 +40,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from scripts import threshold as T
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import threshold as T  # noqa: E402
 
 NAVY = "#1b3a5c"
 RED = "#b03a2e"

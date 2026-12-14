@@ -1,7 +1,7 @@
 """
 checks.py: run the SQL data-quality gate.
 
-    python scripts/checks.py
+    python -m scripts.checks
 
 Reads sql/05_checks.sql, where every query must return zero rows. Any row is a
 defect: the script prints the offending rows and exits non-zero, so run_all.py

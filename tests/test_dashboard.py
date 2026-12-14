@@ -18,8 +18,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import dashboard  # noqa: E402
+from scripts import dashboard
 
 
 @pytest.fixture(scope="module")
@@ -28,7 +27,7 @@ def dashboard_run(model_ready):
     target = out / "fraud_dashboard.html"
     for script in ("report.py", "benchmark.py", "threshold.py", "drift.py",
                    "fairness.py", "replay.py", "dashboard.py"):
-        command = [sys.executable, str(ROOT / "scripts" / script),
+        command = [sys.executable, "-m", f"scripts.{Path(script).stem}",
                    "--out", str(out)]
         if script != "dashboard.py":
             command += ["--db", str(db)]

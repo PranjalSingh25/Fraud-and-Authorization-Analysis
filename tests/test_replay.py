@@ -19,8 +19,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import replay  # noqa: E402
+from scripts import replay
 
 
 def spec(threshold: float = 0.01, floor: float = 500.0) -> dict:
@@ -114,7 +113,7 @@ def replay_run(model_ready):
     db, out = model_ready
     for script in ("report.py", "threshold.py", "replay.py"):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            [sys.executable, "-m", f"scripts.{Path(script).stem}", "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode == 0, result.stdout + result.stderr
@@ -137,7 +136,7 @@ def test_replay_run_reconciles_and_a_second_run_adds_no_version(replay_run):
         assert len(row.fingerprint) == 64
 
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "replay.py"), "--db", str(db), "--out", str(out)],
+        [sys.executable, "-m", "scripts.replay", "--db", str(db), "--out", str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr

@@ -31,13 +31,13 @@ def phase5(model_ready, tmp_path_factory):
     for script in ("report.py", "benchmark.py", "threshold.py", "drift.py",
                    "fairness.py", "replay.py"):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--db", str(db), "--out", str(out)],
+            [sys.executable, "-m", f"scripts.{Path(script).stem}", "--db", str(db), "--out", str(out)],
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode == 0, result.stdout + result.stderr
     dashboard = out / "fraud_dashboard.html"
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "dashboard.py"),
+        [sys.executable, "-m", "scripts.dashboard",
          "--out", str(out), "--dashboard", str(dashboard)],
         cwd=ROOT, capture_output=True, text=True,
     )

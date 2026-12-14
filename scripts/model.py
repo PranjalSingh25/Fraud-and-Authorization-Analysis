@@ -1,11 +1,16 @@
 """
 model.py: Phase 3 leakage-safe models.
 
-    python scripts/model.py
+    python -m scripts.model
 
 Fits logistic regression and histogram gradient boosting on the fit block
 (through 2020-03-31), picks each model's threshold on the validation block at a
 fixed false-decline rate, then scores the test file once.
+
+Each fitted pipeline is written to a joblib artifact next to the database (in
+data/models by default) with its feature list, categorical columns, scikit-learn
+version and fit row count. Later phases explain the serialized model instead of
+refitting it.
 
 The velocity features come from sql/03_features.sql and end at 1 PRECEDING.
 tests/test_features.py fails if a future row can move an earlier row's features.
@@ -15,6 +20,7 @@ Outputs
   output/tables/model_feature_importance.csv
   output/figures/fig7_model_comparison.png
   data/fraud.db -> model_scores (gitignored; Phase 4 reuses the scores)
+  data/models/*.joblib (gitignored; explain.py loads the gradient-boosting one)
 """
 
 from __future__ import annotations
@@ -23,7 +29,10 @@ import argparse
 import sqlite3
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
+
+import joblib
 
 import matplotlib
 matplotlib.use("Agg")
@@ -31,6 +40,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
+from sklearn import __version__ as SKLEARN_VERSION
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
@@ -124,6 +134,27 @@ def fit_models(fit: pd.DataFrame, params: dict):
         models[name] = estimator
         print(f"  {name} fit in {time.time() - started:.1f}s")
     return models
+
+
+def save_models(models: dict, out_dir: Path, params: dict, fit_rows: int) -> None:
+    """Write each fitted pipeline with enough metadata to load and check it."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    settings = params["model"]
+    trained = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    metadata = {
+        "features": list(settings["features"]),
+        "categorical": list(settings["categorical"]),
+        "model_params": {key: value for key, value in settings.items()
+                         if key not in ("features", "categorical")},
+        "sklearn_version": SKLEARN_VERSION,
+        "fit_rows": int(fit_rows),
+        "trained_at_utc": trained,
+    }
+    for name, estimator in models.items():
+        payload = {"model_name": name, "pipeline": estimator, **metadata}
+        path = out_dir / f"{name}.joblib"
+        joblib.dump(payload, path, compress=3)
+        print(f"  wrote {show(path)}")
 
 
 def threshold_at_fdr(y: np.ndarray, scores: np.ndarray, target: float) -> float:
@@ -264,6 +295,8 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=ROOT / "config" / "params.yaml")
     parser.add_argument("--db", type=Path, default=ROOT / "data" / "fraud.db")
     parser.add_argument("--out", type=Path, default=ROOT / "output")
+    parser.add_argument("--models", type=Path, default=None,
+                        help="artifact directory (default: next to the database)")
     args = parser.parse_args()
 
     if not args.db.exists():
@@ -283,6 +316,8 @@ def main() -> int:
 
         print("Fitting models ...")
         models = fit_models(parts["fit"], params)
+        model_dir = args.models or (args.db.parent / "models")
+        save_models(models, model_dir, params, len(parts["fit"]))
 
         scores, rows, curves = {}, [], {}
         for name, estimator in models.items():

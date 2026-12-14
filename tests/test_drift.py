@@ -19,15 +19,14 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import drift  # noqa: E402
+from scripts import drift
 
 
 @pytest.fixture(scope="module")
 def phase6(model_ready, tmp_path_factory):
     db, out = model_ready
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "drift.py"), "--db", str(db), "--out", str(out)],
+        [sys.executable, "-m", "scripts.drift", "--db", str(db), "--out", str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr

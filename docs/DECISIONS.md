@@ -52,6 +52,10 @@ that changes a published number belongs here.
 | 45 | Test merchant identity as a smoothed target encoding built from earlier rows only, never as a raw category | Merchant has 693 values and a raw identifier would memorize test merchants. Expanding history on fit, fit on validation and fit plus validation on test keeps the label rule the split protocol expects, and a 100-row prior stops a thin merchant from carrying a zero or a hundred percent | Closed |
 | 46 | Keep the encoding out of the model when validation loses, even though test gains | Validation average precision falls 0.0473 on the point estimate (bootstrap mean -0.0465) with an interval of -0.0927 to +0.0033, while test rises 0.0195. The choice is made on validation. Switching blocks to keep a positive number would invert the rule every earlier phase followed, and the test gain would then be reported on a feature chosen after seeing it | Closed |
 | 47 | Report the merchant result as a negative finding and close the Phase 1 question | The encoded rate correlates 0.79 with the observed test rate and the top merchant falls from 2.41% to 0.88%, so the signal is not stable across periods. The generator assigns the merchant names and their fraud, which is a property of the file, so the negative result is the honest one | Closed |
+| 48 | Make `scripts` a package and run each step with `python -m scripts.<name>` | Sibling imports were held together by a `sys.path.insert` in every test and four scripts. A package with `pyproject.toml` gives one import rule for tests, CI and installed use, and the module invocation keeps the direct command short | Closed |
+| 49 | Pin scikit-learn to 1.6.1 in requirements and the project metadata | The local explanation reads `_predictors` and `_baseline_prediction`, which are private and can change in a minor release. The tested version is recorded in the saved artifact, and explain stops on a mismatch rather than producing credits from a different tree layout | Closed |
+| 50 | Save each fitted pipeline as a compressed joblib artifact next to the database and explain that artifact | Explaining a refit was one step away from explaining a different model. The artifact stores the feature list, categorical columns, fit row count and scikit-learn version. Explain reconciles its scores to `model_scores` before writing any reason. The files stay out of git like the database | Closed |
+| 51 | Add a CI job for tests, a licence and package metadata, and keep lint out of the gate | The suite already uses a synthetic fixture, so CI needs no Kaggle files. The code has long lines and test-only helpers that a default linter would flag, so the gate is the test suite. Lint can be added later with an agreed rule set | Closed |
 
 ## Open questions
 
@@ -94,6 +98,9 @@ that changes a published number belongs here.
   time-aware smoothed encoding lowers validation average precision by 0.0473 (bootstrap mean
   -0.0465, interval -0.0927 to +0.0033) and is left out. Test average precision rises, and the
   disagreement is reported rather than used to reverse the choice.
+- ~~Should the fitted model be persisted, or is a checked refit enough?~~ **Answered:** model.py
+  writes joblib artifacts next to the database, explain loads the gradient-boosting one and checks
+  its version, features and scores before writing a reason. The artifacts are gitignored.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or
   suppress them? Current choice is to keep and flag, so the dashboard does not hide thin cells.
 - ~~Phase 6 has to decide how much of the dashboard becomes interactive filtering rather than static

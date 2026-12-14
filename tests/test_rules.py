@@ -12,7 +12,6 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = ROOT / "scripts" / "rules.py"
 
 CRAFTED = [
     # trans_num, ts, category, amt, is_fraud, expected flags (r1,r2,r3,r4,declined)
@@ -40,7 +39,7 @@ def scored_db(fixture_db, tmp_path_factory):
         )
     out = tmp_path_factory.mktemp("rules_out")
     result = subprocess.run(
-        [sys.executable, str(RULES), "--db", str(db), "--out", str(out)],
+        [sys.executable, "-m", "scripts.rules", "--db", str(db), "--out", str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr

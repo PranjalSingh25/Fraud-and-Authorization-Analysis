@@ -1,8 +1,8 @@
 """
 load_data.py: Kaggle Sparkov CSVs -> SQLite at data/fraud.db.
 
-    python scripts/load_data.py
-    python scripts/load_data.py --train path/a.csv --test path/b.csv --db path/x.db
+    python -m scripts.load_data
+    python -m scripts.load_data --train path/a.csv --test path/b.csv --db path/x.db
 
 What this does, in order:
   1. reads both source files and checks the columns are the ones we expect;

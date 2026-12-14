@@ -19,9 +19,10 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from threshold import (best_threshold, bootstrap_ci, combined_threshold,  # noqa: E402
-                       contributions, evaluate, load_model_frame, load_params)
+from scripts.threshold import (
+    best_threshold, bootstrap_ci, combined_threshold,
+    contributions, evaluate, load_model_frame, load_params,
+)
 
 BASE_COSTS = {"fraud_loss_share_of_amt": 1.0, "recovery_rate": 0.0,
               "false_decline_margin_pct": 0.018, "false_decline_friction_usd": 4.0}
@@ -86,7 +87,7 @@ def phase4(model_ready, tmp_path_factory):
     db, _ = model_ready
     out = tmp_path_factory.mktemp("phase4")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "threshold.py"),
+        [sys.executable, "-m", "scripts.threshold",
          "--db", str(db), "--out", str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )
@@ -151,7 +152,7 @@ def test_thresholds_do_not_use_test_scores(phase4, tmp_path):
 
     second = tmp_path / "out"
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "threshold.py"),
+        [sys.executable, "-m", "scripts.threshold",
          "--db", str(copy), "--out", str(second)],
         cwd=ROOT, capture_output=True, text=True,
     )

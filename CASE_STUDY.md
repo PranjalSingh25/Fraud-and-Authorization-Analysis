@@ -98,8 +98,10 @@ first, with a 0.70 point drop in average precision and 31.2% of the positive dro
 category at 26.0%, age at 11.9% and geography at 10.2%. For the 8,230 declines the three strongest
 positive path credits become a short reason string, and amount is the first reason on 5,723 of them.
 That is the ticket size doing the same work the Phase 4 override does, which makes the explanation
-useful precisely because it is not surprising. The path credits are checked to add up to the model's
-raw score, and the page says plainly that they describe this model on this file.
+useful precisely because it is not surprising. The page loads the joblib pipeline that produced
+`model_scores` instead of refitting, checks its feature list and scikit-learn version, and confirms
+it reproduces the stored scores. The path credits are checked to add up to the model's raw score,
+and the page says plainly that they describe this model on this file.
 
 **Phase 6, decision replay.** The three policy points are frozen into records with their threshold,
 floor, costs and a feature hash, then replayed from the stored scores. Each replay matches the
@@ -142,3 +144,6 @@ authentication rather than decline, and collect the attributes needed to test di
   on simulated transactions.
 - The merchant encoding is a negative result on a synthetic merchant list. A real book would need a
   merchant master and a stable history before the question could be settled either way.
+- The saved model is tied to scikit-learn 1.6.1 because the explanation reads private tree fields.
+  The artifact records the version and the script refuses a mismatch, but a package upgrade still
+  needs a refit and a rerun of the explanation.

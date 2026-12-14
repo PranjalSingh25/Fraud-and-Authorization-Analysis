@@ -1,7 +1,7 @@
 """
 benchmark.py: Phase 5 segment benchmark against the portfolio.
 
-    python scripts/benchmark.py
+    python -m scripts.benchmark
 
 Ranks segments by excess fraud dollars, the amount above what the segment would
 carry at the portfolio's fraud-value rate. Applies sql/02_segments.sql and

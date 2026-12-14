@@ -1,5 +1,7 @@
 # fraud-authorization-analysis
 
+[![CI](https://github.com/PranjalSingh25/Fraud-and-Authorization-Analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/PranjalSingh25/Fraud-and-Authorization-Analysis/actions/workflows/ci.yml)
+
 This project analyses the Sparkov simulated credit-card fraud dataset: 1.85M transactions from
 2019 to 2020, published on Kaggle. The data is synthetic. It contains no real cardholders,
 merchants or issuer decisions, and nothing here comes from Mastercard. The source has no
@@ -162,7 +164,10 @@ ends at `1 PRECEDING`, and a test changes a later transaction and asserts the ea
 not move.
 
 Both models fit on transactions through 2020-03-31. Each threshold is set on validation at a 1%
-false-decline rate, then applied once to the test file.
+false-decline rate, then applied once to the test file. Each fitted pipeline is also written to a
+joblib artifact next to the database, under `data/models/`, with its feature list, categorical
+columns, fit row count and scikit-learn version. The artifacts are derived binaries and stay out of
+git, like `model_scores`; `python -m scripts.model` rebuilds them.
 
 | Model, test period | PR AUC | Fraud caught, count | Fraud caught, value | False-decline rate | Good per fraud | Net savings |
 |---|---|---|---|---|---|---|
@@ -408,6 +413,10 @@ The global and local views use different questions. Permutation asks how much th
 family for ranking, while the path credit asks what moved one row's score. Both are reported because
 a model can depend on a family on average and still not use it on a particular transaction.
 
+The page runs on the serialized pipeline at `data/models/hist_gradient_boosting.joblib`, not on a
+fresh fit. Explain checks the artifact's feature list and scikit-learn version, scores the test block
+and reconciles to `model_scores` before explaining anything. A mismatch stops the run.
+
 The memo and tables are [`output/explain_memo.md`](output/explain_memo.md), `explain_global.csv` and
 `decline_reasons.csv`. TreeSHAP was tried first and rejected: on this scikit-learn version its base
 value for the gradient-boosting model disagreed with the model's own baseline, so the path method is
@@ -514,6 +523,7 @@ category already carries the merchant signal the model can use.
 
 | Path | Contents |
 |---|---|
+| `pyproject.toml` | Package metadata, dependencies and pytest import path |
 | `config/params.yaml` | Costs, thresholds, split dates and model settings |
 | `sql/01_schema.sql` | Table and index definitions |
 | `sql/02_segments.sql` | Segment views and the `segments` / `portfolio` tables |
@@ -525,28 +535,34 @@ category already carries the merchant signal the model can use.
 | `scripts/checks.py` | Runs the SQL gate and stops on any defect |
 | `scripts/rules.py` | Applies the rule decisions and scores them in dollars |
 | `scripts/features.py` | Builds the feature table and writes a feature summary |
-| `scripts/model.py` | Fits both models, sets thresholds on validation, scores test once |
+| `scripts/model.py` | Fits both models, saves joblib artifacts, sets thresholds, scores test once |
 | `scripts/threshold.py` | Cost-based threshold, combined policy, bootstrap and sensitivity |
 | `scripts/report.py` | Applies the segment SQL, draws figures, writes the memo |
 | `scripts/benchmark.py` | Excess fraud dollars per segment, priority list, benchmark memo |
 | `scripts/drift.py` | Monthly score and feature PSI, operating point and drift memo |
 | `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
-| `scripts/explain.py` | Permutation importance by reason family and reason codes for declines |
+| `scripts/explain.py` | Explains the saved model: reason-family importance and decline reason codes |
 | `scripts/replay.py` | Frozen policy records, decision replay and an append-only registry |
 | `scripts/merchant.py` | Time-aware merchant target encoding, block comparison and memo |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard with live filters |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 91 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation, replay, dashboard and merchant tests |
+| `tests/` | 94 pytest cases: schema, hashing, split dates, leakage, decision, model, artifacts, threshold, benchmark, drift, fairness, explanation, replay, dashboard and merchant tests |
 | `output/` | Generated tables, fourteen figures, seven memos and `headline_findings.csv` |
 | `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, merchant, dashboard |
+| `.github/workflows/ci.yml` | Runs the test suite on every push and pull request |
+| `LICENSE` | MIT licence |
 
 ## Reproduce
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 python run_all.py          # needs data/raw/fraudTrain.csv and fraudTest.csv
-python -m pytest -q
+pytest -q
 ```
+
+`pip install -r requirements.txt` installs the same runtime set without the editable package. The
+scripts are a package, so a single step runs as `python -m scripts.explain`; `run_all.py` already
+does that. CI installs the package and runs `pytest -q` on every push and pull request.
 
 `python run_all.py --report-only` redraws figures from an existing `data/fraud.db` without
 reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
@@ -579,6 +595,9 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   and does not support a fair-lending claim.
 - The reason codes describe this fitted model on this file. A refit would move the path credits, the
   global ranking would shift with the sample, and none of it is a causal account of fraud.
+- The explanation reads private tree fields in scikit-learn, so the project pins 1.6.1 and records
+  the version in the artifact. A version change needs a refit and a recheck, not only a package
+  upgrade.
 - The path credit can be extreme because the model's raw scores are extreme, so a local reason
   reports its share of the row's movement and the percentage is more useful than the raw value.
 - The merchant list is synthetic and nearly every name starts with `fraud_`. The generator decides
@@ -586,8 +605,10 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   risk. Its rejection is a result on this file and would need a real merchant master to revisit.
 - The policy registry is a CSV committed with the output. It is append-only by convention, not by
   storage, and nothing prevents a hand edit. A real audit trail needs a write-once store.
-- Replay proves the decision layer is reproducible from the stored scores. It does not prove the
-  model artefact is available or that a refit would land on the same scores.
+- Replay proves the decision layer is reproducible from the stored scores. Explain proves the saved
+  model reproduces the stored scores, but neither proves a refit would land on the same model.
+- The model artifacts stay out of git and CI does not need real data. A fresh clone reproduces them
+  only by rerunning the pipeline on the Kaggle files.
 - The dashboard filters are a reading aid. They do not recompute a metric, and the fairness selector
   changes the table while the chart below stays on the combined policy.
 - The merchant rate is a target encoding built from earlier rows only, with a 100-row smoothing
@@ -599,6 +620,7 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
 
 Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 model (done).
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
-monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes
+monitoring and controls (done): drift monitoring (done), fairness (done), reason codes
 (done), decision replay and versioning (done), interactive dashboard filters (done), merchant
-encoding (done).
+encoding (done). Repository hardening is done: CI on push and pull request, packaging with a pinned
+scikit-learn, an MIT licence and a saved model artifact that explain loads instead of refitting.

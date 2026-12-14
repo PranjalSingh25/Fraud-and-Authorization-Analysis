@@ -16,8 +16,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import merchant  # noqa: E402
+from scripts import merchant
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +25,7 @@ def merchant_run(model_ready, tmp_path_factory):
     out = tmp_path_factory.mktemp("merchant")
     (out / "tables").mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "merchant.py"),
+        [sys.executable, "-m", "scripts.merchant",
          "--db", str(db), "--out", str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )

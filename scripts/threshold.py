@@ -1,7 +1,7 @@
 """
 threshold.py: Phase 4 cost-based threshold, combined policy and sensitivity.
 
-    python scripts/threshold.py
+    python -m scripts.threshold
 
 The threshold is chosen on the validation block by maximising net savings under
 the cost assumptions in config/params.yaml. The test file is then scored once at
@@ -35,9 +35,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from scripts.model import threshold_at_fdr
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from model import threshold_at_fdr  # noqa: E402
 
 NAVY = "#1b3a5c"
 RED = "#b03a2e"
