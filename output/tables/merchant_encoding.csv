@@ -1,0 +1,694 @@
+merchant,n_fit,fraud_fit,rate_fit_pct,smoothed_rate_pct,n_test,fraud_test,rate_test_pct,size_ok,rank
+"fraud_Herman, Treutel and Dickens",1084,28,2.583,2.414,570,5,0.877,True,1
+fraud_Kozey-Boehm,1588,39,2.456,2.345,892,12,1.345,True,2
+"fraud_Schmeler, Bashirian and Price",1641,36,2.194,2.101,820,11,1.341,True,3
+fraud_Jast Ltd,1658,35,2.111,2.024,804,9,1.119,True,4
+fraud_Kuhic LLC,1669,35,2.097,2.011,857,14,1.634,True,5
+fraud_Goyette Inc,1672,35,2.093,2.008,830,8,0.964,True,6
+"fraud_Gottlieb, Considine and Schultz",1673,35,2.092,2.007,793,9,1.135,True,7
+fraud_Boyer-Reichert,1625,34,2.092,2.005,871,13,1.493,True,8
+fraud_Brown PLC,980,21,2.143,1.998,561,2,0.357,True,9
+fraud_Fisher-Schowalter,1641,34,2.072,1.986,869,8,0.921,True,10
+fraud_Kerluke-Abshire,1547,32,2.069,1.978,797,9,1.129,True,11
+fraud_Gleason-Macejkovic,1717,35,2.038,1.958,861,8,0.929,True,12
+fraud_Padberg-Welch,2042,41,2.008,1.941,1019,8,0.785,True,13
+fraud_Terry-Huel,1681,34,2.023,1.941,868,13,1.498,True,14
+"fraud_Towne, Greenholt and Koepp",1646,33,2.005,1.923,839,8,0.954,True,15
+"fraud_Tillman, Fritsch and Schmitt",1086,22,2.026,1.904,545,3,0.55,True,16
+"fraud_Kuhic, Bins and Pfeffer",1686,33,1.957,1.88,822,8,0.973,True,17
+fraud_Vandervort-Funk,2081,40,1.922,1.861,1045,4,0.383,True,18
+"fraud_Greenholt, O'Hara and Balistreri",1652,32,1.937,1.859,808,10,1.238,True,19
+"fraud_Moore, Dibbert and Koepp",1062,21,1.977,1.857,584,6,1.027,True,20
+fraud_Miller-Harris,1062,21,1.977,1.857,570,7,1.228,True,21
+"fraud_Langworth, Boehm and Gulgowski",1659,32,1.929,1.852,848,13,1.533,True,22
+fraud_Rau and Sons,2098,40,1.907,1.846,1056,11,1.042,True,23
+fraud_Hudson-Ratke,2112,40,1.894,1.834,1079,8,0.741,True,24
+"fraud_Streich, Dietrich and Barton",1636,31,1.895,1.819,820,8,0.976,True,25
+fraud_Price Inc,1693,32,1.89,1.817,842,9,1.069,True,26
+"fraud_Rohan, White and Aufderhar",1093,21,1.921,1.809,522,5,0.958,True,27
+fraud_Koepp-Witting,2038,38,1.865,1.804,968,7,0.723,True,28
+fraud_Donnelly PLC,1113,21,1.887,1.779,544,5,0.919,True,29
+"fraud_Romaguera, Cruickshank and Greenholt",1631,30,1.839,1.766,828,18,2.174,True,30
+"fraud_Labadie, Treutel and Bode",1636,30,1.834,1.761,847,9,1.063,True,31
+"fraud_Baumbach, Feeney and Morar",1639,30,1.83,1.758,837,4,0.478,True,32
+"fraud_Stanton, Jakubowski and Baumbach",1702,31,1.821,1.752,873,11,1.26,True,33
+fraud_Gerlach Inc,1647,30,1.821,1.75,792,8,1.01,True,34
+fraud_Rempel Inc,1649,30,1.819,1.748,787,9,1.144,True,35
+"fraud_Mosciski, Ziemann and Farrell",1655,30,1.813,1.742,870,18,2.069,True,36
+fraud_Heathcote LLC,1675,30,1.791,1.723,802,15,1.87,True,37
+fraud_Kiehn-Emmerich,2097,37,1.764,1.71,1077,12,1.114,True,38
+"fraud_Reichert, Rowe and Mraz",1580,28,1.772,1.701,799,5,0.626,True,39
+fraud_McDermott-Weimann,2120,37,1.745,1.693,989,10,1.011,True,40
+fraud_Mohr-Bayer,1708,30,1.756,1.691,815,7,0.859,True,41
+fraud_Bailey-Morar,2088,36,1.724,1.672,1058,8,0.756,True,42
+fraud_Lemke-Gutmann,1675,29,1.731,1.666,837,18,2.151,True,43
+fraud_Murray-Smitham,2109,36,1.707,1.656,1093,11,1.006,True,44
+fraud_Doyle Ltd,2170,37,1.705,1.655,944,10,1.059,True,45
+fraud_Durgan-Auer,1086,19,1.75,1.651,563,7,1.243,True,46
+fraud_Schmidt and Sons,1655,28,1.692,1.628,883,9,1.019,True,47
+fraud_Nader-Heller,1042,18,1.727,1.627,518,6,1.158,True,48
+fraud_Koelpin and Sons,1058,18,1.701,1.604,578,7,1.211,True,49
+"fraud_Moen, Reinger and Murphy",1996,33,1.653,1.602,1015,13,1.281,True,50
+fraud_Kassulke PLC,1628,27,1.658,1.596,814,7,0.86,True,51
+"fraud_Zboncak, Rowe and Murazik",1700,28,1.647,1.588,869,7,0.806,True,52
+fraud_Jaskolski-Vandervort,1070,18,1.682,1.588,517,5,0.967,True,53
+fraud_McGlynn-Heathcote,1075,18,1.674,1.581,535,6,1.121,True,54
+fraud_Volkman-Predovic,1651,27,1.635,1.575,822,7,0.852,True,55
+"fraud_Schultz, Simonis and Little",2033,33,1.623,1.574,989,17,1.719,True,56
+"fraud_Little, Gutmann and Lynch",1687,27,1.6,1.543,847,4,0.472,True,57
+"fraud_Heathcote, Yost and Kertzmann",1652,26,1.574,1.517,830,17,2.048,True,58
+fraud_Schmitt Ltd,1062,17,1.601,1.513,566,4,0.707,True,59
+fraud_Welch Inc,1065,17,1.596,1.509,579,3,0.518,True,60
+"fraud_Kihn, Abernathy and Douglas",1597,25,1.565,1.507,857,12,1.4,True,61
+fraud_Volkman Ltd,1072,17,1.586,1.5,513,8,1.559,True,62
+fraud_Bogisich-Homenick,1074,17,1.583,1.497,535,7,1.308,True,63
+"fraud_Lockman, West and Runte",2149,33,1.536,1.493,1102,10,0.907,True,64
+"fraud_Kerluke, Kertzmann and Wiza",1013,16,1.579,1.489,558,8,1.434,True,65
+"fraud_Rippin, Kub and Mann",1081,17,1.573,1.488,501,6,1.198,True,66
+fraud_Kris-Weimann,1026,16,1.559,1.472,528,10,1.894,True,67
+fraud_Stamm-Witting,1572,24,1.527,1.47,837,11,1.314,True,68
+fraud_Block-Parisian,1100,17,1.545,1.465,562,3,0.534,True,69
+"fraud_Hayes, Marquardt and Dibbert",1033,16,1.549,1.463,566,3,0.53,True,70
+fraud_Strosin-Cruickshank,2060,31,1.505,1.462,998,12,1.202,True,71
+fraud_Auer-West,1581,24,1.518,1.462,906,13,1.435,True,72
+fraud_Bradtke PLC,2131,32,1.502,1.46,999,7,0.701,True,73
+fraud_Medhurst PLC,1729,26,1.504,1.453,772,15,1.943,True,74
+fraud_Mante Group,1044,16,1.533,1.449,535,9,1.682,True,75
+fraud_Bednar Group,1116,17,1.523,1.446,540,10,1.852,True,76
+fraud_Barton Inc,2060,30,1.456,1.416,1050,6,0.571,True,77
+fraud_Stracke-Lemke,2064,30,1.453,1.413,1094,11,1.005,True,78
+fraud_Auer-Mosciski,2066,30,1.452,1.412,1032,7,0.678,True,79
+"fraud_Huel, Hammes and Witting",2067,30,1.451,1.411,1120,14,1.25,True,80
+"fraud_Kerluke, Considine and Macejkovic",1011,15,1.484,1.402,562,5,0.89,True,81
+"fraud_Mosciski, Gislason and Mertz",2085,30,1.439,1.399,1025,8,0.78,True,82
+fraud_Ankunding LLC,1658,24,1.448,1.398,859,5,0.582,True,83
+fraud_Pacocha-O'Reilly,2161,31,1.435,1.397,1101,8,0.727,True,84
+"fraud_Parisian, Schiller and Altenwerth",1095,16,1.461,1.387,527,6,1.139,True,85
+fraud_Kuphal-Predovic,1095,16,1.461,1.387,510,3,0.588,True,86
+"fraud_Schumm, Bauch and Ondricka",2111,30,1.421,1.383,1047,8,0.764,True,87
+fraud_Deckow-O'Conner,2117,30,1.417,1.379,1075,8,0.744,True,88
+fraud_Kerluke Inc,1103,16,1.451,1.378,540,5,0.926,True,89
+fraud_Bashirian Group,1624,23,1.416,1.368,790,15,1.899,True,90
+fraud_Fisher Inc,1707,24,1.406,1.36,808,8,0.99,True,91
+"fraud_Goldner, Kovacek and Abbott",2117,29,1.37,1.334,1109,8,0.721,True,92
+fraud_Lebsack and Sons,1143,16,1.4,1.334,540,4,0.741,True,93
+fraud_Lockman Ltd,2121,29,1.367,1.332,1088,11,1.011,True,94
+"fraud_Osinski, Ledner and Leuschke",2138,29,1.356,1.322,1052,11,1.046,True,95
+"fraud_Reichert, Shanahan and Hayes",1683,23,1.367,1.322,882,8,0.907,True,96
+fraud_Bauch-Raynor,2139,29,1.356,1.321,1084,8,0.738,True,97
+fraud_Huel-Langworth,1087,15,1.38,1.312,570,5,0.877,True,98
+fraud_DuBuque LLC,2086,28,1.342,1.307,1006,10,0.994,True,99
+"fraud_Reichert, Huels and Hoppe",1631,22,1.349,1.304,846,11,1.3,True,100
+fraud_Cole PLC,2110,28,1.327,1.293,1074,13,1.21,True,101
+"fraud_Ferry, Lynch and Kautzer",1106,15,1.356,1.292,534,5,0.936,True,102
+fraud_Kunde-Sanford,1030,14,1.359,1.29,582,2,0.344,True,103
+"fraud_Altenwerth, Cartwright and Koss",1589,21,1.322,1.278,851,14,1.645,True,104
+fraud_O'Keefe-Hudson,2068,27,1.306,1.272,1092,13,1.19,True,105
+fraud_Kunze Inc,2088,27,1.293,1.26,1077,13,1.207,True,106
+fraud_Cormier LLC,3120,40,1.282,1.26,1597,5,0.313,True,107
+fraud_Hills-Witting,1694,22,1.299,1.259,850,11,1.294,True,108
+fraud_Wolf Inc,2029,26,1.281,1.248,1105,13,1.176,True,109
+fraud_Zemlak Group,1077,14,1.3,1.239,591,7,1.184,True,110
+"fraud_Casper, Hand and Zulauf",2141,27,1.261,1.231,1039,6,0.577,True,111
+fraud_Kuhic Inc,2063,26,1.26,1.229,1041,9,0.865,True,112
+fraud_Kuphal-Bartoletti,1086,14,1.289,1.229,546,7,1.282,True,113
+fraud_Flatley-Durgan,1006,13,1.292,1.228,558,6,1.075,True,114
+fraud_Miller-Hauck,2080,26,1.25,1.219,1070,15,1.402,True,115
+fraud_Corwin-Gorczany,1102,14,1.27,1.213,558,4,0.717,True,116
+"fraud_Schoen, Kuphal and Nitzsche",2094,26,1.242,1.211,1114,6,0.539,True,117
+fraud_Rutherford-Mertz,2105,26,1.235,1.205,1019,7,0.687,True,118
+fraud_Kovacek Ltd,696,9,1.293,1.203,345,3,0.87,True,119
+fraud_Kerluke PLC,1034,13,1.257,1.197,552,2,0.362,True,120
+"fraud_Rodriguez, Yost and Jenkins",1119,14,1.251,1.196,501,10,1.996,True,121
+fraud_Ruecker Group,1037,13,1.254,1.194,579,3,0.518,True,122
+fraud_Kuhn LLC,2944,35,1.189,1.169,1521,11,0.723,True,123
+fraud_Boyer PLC,2947,35,1.188,1.168,1506,15,0.996,True,124
+fraud_Cartwright-Harris,2032,24,1.181,1.153,1035,11,1.063,True,125
+fraud_Stoltenberg-Beatty,2070,24,1.159,1.133,987,6,0.608,True,126
+fraud_Koepp-Parker,2008,23,1.145,1.118,1075,8,0.744,True,127
+"fraud_Heller, Gutmann and Zieme",2102,24,1.142,1.116,1025,8,0.78,True,128
+"fraud_Ruecker, Beer and Collier",1665,19,1.141,1.109,795,4,0.503,True,129
+fraud_Kiehn Inc,2051,23,1.121,1.096,1013,14,1.382,True,130
+fraud_Heidenreich PLC,2058,23,1.118,1.093,974,5,0.513,True,131
+fraud_Predovic Inc,1693,19,1.122,1.092,812,8,0.985,True,132
+fraud_Bogisich Inc,2083,23,1.104,1.08,1055,7,0.664,True,133
+fraud_Schamberger-O'Keefe,2100,23,1.095,1.072,1050,9,0.857,True,134
+"fraud_Jones, Sawayn and Romaguera",1077,12,1.114,1.069,530,2,0.377,True,135
+fraud_Goodwin-Nitzsche,2122,23,1.084,1.061,1056,10,0.947,True,136
+"fraud_Rowe, Batz and Goodwin",2071,22,1.062,1.04,1047,9,0.86,True,137
+fraud_Kilback LLC,3712,39,1.051,1.038,1859,15,0.807,True,138
+fraud_Hackett-Lueilwitz,2171,23,1.059,1.038,1058,10,0.945,True,139
+fraud_Huel Ltd,1116,12,1.075,1.034,595,5,0.84,True,140
+"fraud_Quitzon, Green and Bashirian",2033,21,1.033,1.012,968,6,0.62,True,141
+fraud_Hamill-Daugherty,1044,11,1.054,1.012,532,0,0.0,True,142
+fraud_Conroy Ltd,1940,20,1.031,1.009,964,4,0.415,True,143
+fraud_Dooley-Thompson,1056,11,1.042,1.002,537,5,0.931,True,144
+fraud_Kutch and Sons,2060,21,1.019,0.999,1075,10,0.93,True,145
+fraud_Beier-Hyatt,1967,20,1.017,0.996,1061,8,0.754,True,146
+fraud_Hermann and Sons,2006,20,0.997,0.977,1006,2,0.199,True,147
+"fraud_Stehr, Jewess and Schimmel",1092,11,1.007,0.971,498,6,1.205,True,148
+"fraud_Nitzsche, Kessler and Wolff",1971,19,0.964,0.945,960,4,0.417,True,149
+"fraud_Bernier, Volkman and Hoeger",1033,10,0.968,0.934,535,9,1.682,True,150
+"fraud_Douglas, Schneider and Turner",1916,18,0.939,0.922,1003,1,0.1,True,151
+"fraud_Lehner, Mosciski and King",1060,10,0.943,0.912,559,5,0.894,True,152
+fraud_Klocko LLC,1068,10,0.936,0.906,574,10,1.742,True,153
+"fraud_Haley, Jewess and Bechtelar",1968,18,0.915,0.898,993,3,0.302,True,154
+fraud_Barrows PLC,1905,17,0.892,0.877,1003,5,0.499,True,155
+fraud_Prohaska-Murray,2263,20,0.884,0.871,1130,3,0.265,True,156
+"fraud_Swift, Bradtke and Marquardt",771,7,0.908,0.87,380,3,0.789,True,157
+"fraud_Bahringer, Schoen and Corkery",1949,17,0.872,0.858,1027,4,0.389,True,158
+fraud_Dooley Inc,1973,17,0.862,0.848,968,4,0.413,True,159
+"fraud_Baumbach, Hodkiewicz and Walsh",2013,17,0.845,0.832,1016,8,0.787,True,160
+"fraud_Johnson, Runolfsdottir and Mayer",1073,9,0.839,0.817,536,5,0.933,True,161
+fraud_Denesik and Sons,1932,16,0.828,0.816,1020,2,0.196,True,162
+fraud_Jewess LLC,1948,16,0.821,0.809,1054,3,0.285,True,163
+fraud_Lynch Ltd,1955,16,0.818,0.807,987,4,0.405,True,164
+"fraud_Goyette, Howell and Collier",1954,16,0.819,0.807,952,3,0.315,True,165
+"fraud_Kovacek, Dibbert and Ondricka",2086,17,0.815,0.804,1060,10,0.943,True,166
+fraud_Pfeffer and Sons,1962,16,0.815,0.804,986,2,0.203,True,167
+fraud_Sawayn PLC,1998,16,0.801,0.79,1011,6,0.593,True,168
+fraud_Pouros-Haag,2010,16,0.796,0.786,1023,6,0.587,True,169
+fraud_Macejkovic-Lesch,2014,16,0.794,0.784,917,7,0.763,True,170
+"fraud_Schuppe, Nolan and Hoeger",2056,16,0.778,0.769,987,5,0.507,True,171
+"fraud_Watsica, Haag and Considine",1965,15,0.763,0.754,1006,5,0.497,True,172
+fraud_Pacocha-Bauch,1967,15,0.763,0.754,1022,5,0.489,True,173
+fraud_Turner and Sons,1980,15,0.758,0.749,1018,7,0.688,True,174
+"fraud_Greenfelder, Bartoletti and Davis",1052,8,0.76,0.745,593,1,0.169,True,175
+fraud_Schumm PLC,3079,23,0.747,0.742,1561,10,0.641,True,176
+fraud_Dach-Nader,1067,8,0.75,0.735,524,3,0.573,True,177
+"fraud_Champlin, Rolfson and Connelly",667,5,0.75,0.727,343,0,0.0,True,178
+fraud_Tromp Group,676,5,0.74,0.719,343,1,0.292,True,179
+fraud_Lesch Ltd,1951,14,0.718,0.711,985,1,0.102,True,180
+fraud_Jacobi and Sons,1964,14,0.713,0.706,1009,4,0.396,True,181
+fraud_Mohr Inc,2005,14,0.698,0.693,981,3,0.306,True,182
+fraud_Conroy-Cruickshank,2229,15,0.673,0.669,1119,8,0.715,True,183
+fraud_Parisian and Sons,2238,15,0.67,0.666,1202,9,0.749,True,184
+fraud_Botsford Ltd,1945,13,0.668,0.664,1018,6,0.589,True,185
+fraud_Mayert Group,1968,13,0.661,0.657,1011,6,0.593,True,186
+"fraud_Jenkins, Hauck and Friesen",2278,15,0.658,0.655,1112,4,0.36,True,187
+"fraud_Weimann, Kuhic and Beahan",2000,13,0.65,0.647,960,2,0.208,True,188
+fraud_Heller-Langosh,2172,14,0.645,0.642,1107,2,0.181,True,189
+fraud_Shields Inc,778,5,0.643,0.635,369,0,0.0,True,190
+fraud_Koss and Sons,2205,14,0.635,0.632,1142,3,0.263,True,191
+fraud_Erdman-Kertzmann,2258,14,0.62,0.618,1134,2,0.176,True,192
+"fraud_Eichmann, Bogan and Rodriguez",2266,14,0.618,0.616,1140,2,0.175,True,193
+fraud_Pagac LLC,1964,12,0.611,0.609,988,3,0.304,True,194
+"fraud_Baumbach, Strosin and Nicolas",1968,12,0.61,0.608,967,5,0.517,True,195
+fraud_Pouros-Conroy,1977,12,0.607,0.606,1020,4,0.392,True,196
+"fraud_Cremin, Hamill and Reichel",1329,8,0.602,0.6,659,0,0.0,True,197
+fraud_Kihn Inc,2021,12,0.594,0.593,977,3,0.307,True,198
+fraud_Bernhard Inc,2204,13,0.59,0.589,1102,3,0.272,True,199
+"fraud_Tillman, Dickinson and Labadie",2235,13,0.582,0.581,1101,3,0.272,True,200
+fraud_Ankunding-Carroll,703,4,0.569,0.57,334,1,0.299,True,201
+fraud_Bartoletti-Wunsch,2296,13,0.566,0.567,1117,1,0.09,True,202
+"fraud_Eichmann, Hayes and Treutel",708,4,0.565,0.567,347,1,0.288,True,203
+fraud_Torphy-Goyette,1947,11,0.565,0.566,967,7,0.724,True,204
+"fraud_Ritchie, Oberbrunner and Cremin",709,4,0.564,0.566,348,1,0.287,True,205
+fraud_Kris-Padberg,1947,11,0.565,0.566,1018,6,0.589,True,206
+"fraud_Reilly, Heaney and Cole",2125,12,0.565,0.565,1147,4,0.349,True,207
+fraud_Gislason Group,2132,12,0.563,0.564,1053,1,0.095,True,208
+"fraud_Roob, Conn and Tremblay",1956,11,0.562,0.563,1011,4,0.396,True,209
+fraud_Heller-Abshire,720,4,0.556,0.558,378,0,0.0,True,210
+fraud_Marks Inc,2178,12,0.551,0.552,1086,1,0.092,True,211
+fraud_Cummings LLC,2182,12,0.55,0.551,1123,2,0.178,True,212
+"fraud_Turner, Ruecker and Parisian",1284,7,0.545,0.548,721,1,0.139,True,213
+"fraud_Willms, Kris and Bergnaum",2013,11,0.546,0.548,1057,4,0.378,True,214
+fraud_Schmitt Inc,2228,12,0.539,0.54,1096,4,0.365,True,215
+"fraud_Schaefer, Maggio and Daugherty",2232,12,0.538,0.539,1051,3,0.285,True,216
+fraud_Spencer-Runolfsson,1312,7,0.534,0.537,695,3,0.432,True,217
+fraud_Reynolds-Schinner,1311,7,0.534,0.537,687,1,0.146,True,218
+fraud_VonRueden Group,755,4,0.53,0.535,359,1,0.279,True,219
+"fraud_Nicolas, Hills and McGlynn",1691,9,0.532,0.535,822,0,0.0,True,220
+fraud_Jaskolski-Dibbert,760,4,0.526,0.532,397,1,0.252,True,221
+"fraud_Greenholt, Jacobi and Gleason",2263,12,0.53,0.532,1138,3,0.264,True,222
+"fraud_Johnston, Nikolaus and Maggio",763,4,0.524,0.53,396,1,0.253,True,223
+fraud_Spinka-Welch,768,4,0.521,0.527,397,1,0.252,True,224
+fraud_Stiedemann Inc,1342,7,0.522,0.526,685,2,0.292,True,225
+fraud_Jast-McDermott,1919,10,0.521,0.524,948,1,0.105,True,226
+fraud_Kutch LLC,2304,12,0.521,0.523,1094,3,0.274,True,227
+fraud_Crooks and Sons,1551,8,0.516,0.52,805,1,0.124,True,228
+fraud_Thiel PLC,1357,7,0.516,0.52,673,0,0.0,True,229
+fraud_Hudson-Grady,1937,10,0.516,0.519,978,2,0.204,True,230
+fraud_Kutch-Hegmann,790,4,0.506,0.514,415,0,0.0,True,231
+"fraud_Schaefer, McGlynn and Bosco",2152,11,0.511,0.514,1163,1,0.086,True,232
+fraud_Harris Inc,2179,11,0.505,0.508,1138,1,0.088,True,233
+fraud_Abshire PLC,1605,8,0.498,0.503,838,0,0.0,True,234
+fraud_Morissette PLC,2011,10,0.497,0.501,997,1,0.1,True,235
+fraud_Roob LLC,820,4,0.488,0.498,384,0,0.0,True,236
+fraud_Hickle Group,2027,10,0.493,0.497,950,6,0.632,True,237
+"fraud_Bernier, Streich and Jewess",822,4,0.487,0.497,390,2,0.513,True,238
+fraud_Corwin-Collins,2266,11,0.485,0.489,1178,2,0.17,True,239
+"fraud_Ferry, Reichel and DuBuque",840,4,0.476,0.487,394,2,0.508,True,240
+"fraud_Connelly, Reichert and Fritsch",2282,11,0.482,0.486,1104,2,0.181,True,241
+fraud_Friesen-Stamm,2284,11,0.482,0.486,1094,2,0.183,True,242
+fraud_Fahey Inc,1891,9,0.476,0.481,932,1,0.107,True,243
+fraud_Larkin Ltd,1912,9,0.471,0.476,927,0,0.0,True,244
+fraud_Dickinson-Rempel,1298,6,0.462,0.471,720,1,0.139,True,245
+"fraud_Douglas, DuBuque and McKenzie",660,3,0.455,0.471,326,0,0.0,True,246
+fraud_Kozey-McDermott,666,3,0.45,0.467,346,2,0.578,True,247
+fraud_Kessler Group,670,3,0.448,0.465,318,0,0.0,True,248
+"fraud_Bins, Balistreri and Beatty",1963,9,0.458,0.464,1006,2,0.199,True,249
+"fraud_Swaniawski, Lowe and Robel",1978,9,0.455,0.461,1054,10,0.949,True,250
+fraud_Bins-Rice,2197,10,0.455,0.461,1129,4,0.354,True,251
+fraud_Metz-Boehm,1980,9,0.455,0.46,969,0,0.0,True,252
+fraud_Boyer-Haley,678,3,0.442,0.46,368,0,0.0,True,253
+fraud_Halvorson Group,1333,6,0.45,0.459,715,3,0.42,True,254
+fraud_Kessler Inc,680,3,0.441,0.459,325,0,0.0,True,255
+fraud_Keeling-Crist,1334,6,0.45,0.459,698,1,0.143,True,256
+fraud_Lemke and Sons,679,3,0.442,0.459,351,2,0.57,True,257
+fraud_Mosciski Group,680,3,0.441,0.459,345,2,0.58,True,258
+"fraud_Hagenes, Hermann and Stroman",681,3,0.441,0.458,383,1,0.261,True,259
+"fraud_Lind, Huel and McClure",2211,10,0.452,0.458,1125,1,0.089,True,260
+"fraud_Bradtke, Torp and Bahringer",1558,7,0.449,0.457,766,0,0.0,True,261
+fraud_Herman Inc,1346,6,0.446,0.455,655,2,0.305,True,262
+fraud_Emard Inc,2223,10,0.45,0.455,1226,2,0.163,True,263
+fraud_Ebert-Daugherty,689,3,0.435,0.453,393,0,0.0,True,264
+fraud_Kuvalis Ltd,2243,10,0.446,0.451,1057,5,0.473,True,265
+"fraud_Monahan, Hermann and Johns",696,3,0.431,0.449,346,0,0.0,True,266
+fraud_Haley Group,1373,6,0.437,0.447,711,3,0.422,True,267
+fraud_Brekke and Sons,2270,10,0.441,0.446,1128,2,0.177,True,268
+fraud_Cummerata-Jones,2285,10,0.438,0.444,1124,7,0.623,True,269
+fraud_Hermann-Gaylord,1391,6,0.431,0.441,710,0,0.0,True,270
+fraud_Spencer PLC,1620,7,0.432,0.441,784,1,0.128,True,271
+fraud_Schuppe LLC,1619,7,0.432,0.441,815,0,0.0,True,272
+fraud_Christiansen-Gusikowski,1398,6,0.429,0.439,680,1,0.147,True,273
+"fraud_Wintheiser, Dietrich and Schimmel",1397,6,0.429,0.439,690,1,0.145,True,274
+"fraud_Stroman, Hudson and Erdman",2316,10,0.432,0.438,1108,5,0.451,True,275
+"fraud_Runte, Green and Emard",1417,6,0.423,0.434,743,1,0.135,True,276
+fraud_Block-Hauck,736,3,0.408,0.428,365,1,0.274,True,277
+"fraud_Robel, Cummerata and Prosacco",2154,9,0.418,0.425,1165,3,0.258,True,278
+fraud_Cassin-Harvey,743,3,0.404,0.424,415,1,0.241,True,279
+fraud_Ratke and Sons,1456,6,0.412,0.423,710,2,0.282,True,280
+"fraud_Okuneva, Schneider and Rau",1951,8,0.41,0.418,994,5,0.503,True,281
+"fraud_Bernhard, Grant and Langworth",1952,8,0.41,0.418,981,2,0.204,True,282
+fraud_McCullough Group,759,3,0.395,0.417,411,0,0.0,True,283
+"fraud_Kutch, Hermiston and Farrell",2199,9,0.409,0.417,1112,0,0.0,True,284
+fraud_Spinka Inc,763,3,0.393,0.415,429,1,0.233,True,285
+fraud_Luettgen PLC,2211,9,0.407,0.414,1089,4,0.367,True,286
+fraud_Collier Inc,769,3,0.39,0.412,369,1,0.271,True,287
+fraud_Emmerich-Luettgen,769,3,0.39,0.412,366,1,0.273,True,288
+fraud_Reichel LLC,1501,6,0.4,0.411,787,0,0.0,True,289
+"fraud_Christiansen, Goyette and Schamberger",2244,9,0.401,0.409,1118,7,0.626,True,290
+fraud_Wuckert-Walter,776,3,0.387,0.408,373,1,0.268,True,291
+fraud_Gutmann Ltd,786,3,0.382,0.404,386,2,0.518,True,292
+"fraud_Rutherford, Homenick and Bergstrom",787,3,0.381,0.403,414,0,0.0,True,293
+"fraud_Towne, Walker and Borer",788,3,0.381,0.403,396,1,0.253,True,294
+fraud_Kling-Grant,791,3,0.379,0.402,389,0,0.0,True,295
+"fraud_Morissette, Weber and Wiegand",793,3,0.378,0.401,364,0,0.0,True,296
+fraud_Larson-Moen,1545,6,0.388,0.4,835,0,0.0,True,297
+fraud_Leffler-Goldner,1550,6,0.387,0.399,775,1,0.129,True,298
+"fraud_Adams, Kovacek and Kuhlman",798,3,0.376,0.398,414,1,0.242,True,299
+fraud_Murray Ltd,800,3,0.375,0.398,380,2,0.526,True,300
+fraud_Hills-Boyer,1560,6,0.385,0.396,823,2,0.243,True,301
+fraud_Effertz LLC,1565,6,0.383,0.395,776,1,0.129,True,302
+fraud_Balistreri-Nader,1313,5,0.381,0.395,730,2,0.274,True,303
+"fraud_Kutch, Steuber and Gerhold",1569,6,0.382,0.394,812,0,0.0,True,304
+fraud_Bins-Howell,1578,6,0.38,0.392,719,1,0.139,True,305
+"fraud_Olson, Becker and Koch",2348,9,0.383,0.391,1083,3,0.277,True,306
+fraud_Altenwerth-Kilback,2102,8,0.381,0.39,1091,0,0.0,True,307
+"fraud_Boehm, Predovic and Reinger",1330,5,0.376,0.39,665,3,0.451,True,308
+fraud_Hammes-Beatty,1842,7,0.38,0.39,956,0,0.0,True,309
+fraud_Stark-Batz,1592,6,0.377,0.389,836,4,0.478,True,310
+"fraud_Walter, Hettinger and Kessler",1591,6,0.377,0.389,812,1,0.123,True,311
+fraud_Friesen-D'Amore,2108,8,0.38,0.388,1133,2,0.177,True,312
+fraud_Buckridge PLC,1337,5,0.374,0.388,695,1,0.144,True,313
+fraud_Dibbert-Green,1597,6,0.376,0.388,785,1,0.127,True,314
+fraud_Wiza LLC,1354,5,0.369,0.384,696,1,0.144,True,315
+fraud_Gibson-Deckow,1619,6,0.371,0.383,747,2,0.268,True,316
+"fraud_Yost, Block and Koepp",1363,5,0.367,0.381,733,2,0.273,True,317
+fraud_Huels-Nolan,2152,8,0.372,0.381,1121,5,0.446,True,318
+fraud_Kemmer-Buckridge,1373,5,0.364,0.379,683,0,0.0,True,319
+fraud_Harber Inc,2162,8,0.37,0.379,1125,5,0.444,True,320
+fraud_Ullrich Ltd,1901,7,0.368,0.379,983,1,0.102,True,321
+"fraud_Streich, Hansen and Veum",2192,8,0.365,0.374,1168,3,0.257,True,322
+fraud_Ledner-Pfannerstill,2202,8,0.363,0.373,1145,3,0.262,True,323
+fraud_Jacobi Inc,1398,5,0.358,0.372,740,0,0.0,True,324
+fraud_Friesen Inc,1971,7,0.355,0.366,959,7,0.73,True,325
+"fraud_Romaguera, Wehner and Tromp",1988,7,0.352,0.363,971,0,0.0,True,326
+fraud_Mraz-Herzog,2270,8,0.352,0.362,1142,4,0.35,True,327
+fraud_Rodriguez Group,2299,8,0.348,0.358,1127,4,0.355,True,328
+"fraud_Hahn, Douglas and Schowalter",623,2,0.321,0.357,364,1,0.275,True,329
+fraud_Abbott-Steuber,1493,5,0.335,0.35,766,2,0.261,True,330
+fraud_Kuhn Group,1495,5,0.334,0.35,795,1,0.126,True,331
+fraud_Schiller Ltd,1512,5,0.331,0.346,861,0,0.0,True,332
+"fraud_Medhurst, Labadie and Gottlieb",647,2,0.309,0.345,352,0,0.0,True,333
+fraud_Satterfield-Lowe,648,2,0.309,0.345,319,1,0.313,True,334
+"fraud_Hahn, Bahringer and McLaughlin",1518,5,0.329,0.345,785,1,0.127,True,335
+fraud_Langworth LLC,1522,5,0.329,0.344,808,3,0.371,True,336
+fraud_Bahringer-Streich,1535,5,0.326,0.341,746,1,0.134,True,337
+fraud_Watsica LLC,1535,5,0.326,0.341,726,2,0.275,True,338
+fraud_Sporer-Keebler,1538,5,0.325,0.341,785,1,0.127,True,339
+fraud_Kassulke Inc,1539,5,0.325,0.34,769,2,0.26,True,340
+fraud_Powlowski-Weimann,1539,5,0.325,0.34,782,1,0.128,True,341
+fraud_Shanahan-Lehner,1544,5,0.324,0.339,760,2,0.263,True,342
+fraud_Harris Group,1547,5,0.323,0.339,809,1,0.124,True,343
+fraud_Dare-Marvin,1544,5,0.324,0.339,783,1,0.128,True,344
+"fraud_Kilback, Nitzsche and Leffler",661,2,0.303,0.339,350,0,0.0,True,345
+fraud_Goyette-Herzog,663,2,0.302,0.338,354,0,0.0,True,346
+fraud_Donnelly LLC,1557,5,0.321,0.337,805,1,0.124,True,347
+fraud_Goldner-Lemke,1560,5,0.321,0.336,836,0,0.0,True,348
+"fraud_Raynor, Feest and Miller",2154,7,0.325,0.336,1152,1,0.087,True,349
+fraud_Brown Inc,1873,6,0.32,0.333,963,2,0.208,True,350
+fraud_Kautzer and Sons,1575,5,0.317,0.333,798,1,0.125,True,351
+fraud_Daugherty LLC,1883,6,0.319,0.332,971,0,0.0,True,352
+fraud_Prosacco LLC,1582,5,0.316,0.332,754,0,0.0,True,353
+fraud_Nienow PLC,1579,5,0.317,0.332,841,2,0.238,True,354
+fraud_Kris-Kertzmann,678,2,0.295,0.331,339,1,0.295,True,355
+fraud_Yost-Rogahn,1592,5,0.314,0.33,796,0,0.0,True,356
+"fraud_Raynor, Reinger and Hagenes",2198,7,0.318,0.33,1142,2,0.175,True,357
+"fraud_Monahan, Bogisich and Ledner",1288,4,0.311,0.33,688,1,0.145,True,358
+fraud_Towne LLC,1292,4,0.31,0.329,694,1,0.144,True,359
+fraud_Breitenberg LLC,683,2,0.293,0.329,346,0,0.0,True,360
+fraud_Veum-Koelpin,684,2,0.292,0.329,367,0,0.0,True,361
+fraud_Cruickshank-Mills,1606,5,0.311,0.327,800,1,0.125,True,362
+fraud_Leannon-Nikolaus,689,2,0.29,0.327,327,1,0.306,True,363
+"fraud_Streich, Rolfson and Wilderman",1915,6,0.313,0.326,933,3,0.322,True,364
+"fraud_Graham, Hegmann and Hammes",1611,5,0.31,0.326,777,1,0.129,True,365
+"fraud_Cormier, Stracke and Thiel",1616,5,0.309,0.325,773,3,0.388,True,366
+fraud_Waelchi Inc,1931,6,0.311,0.324,988,0,0.0,True,367
+fraud_Ruecker-Mayert,1928,6,0.311,0.324,993,1,0.101,True,368
+fraud_Huels-Hahn,2247,7,0.312,0.323,1157,2,0.173,True,369
+"fraud_Daugherty, Pouros and Beahan",1943,6,0.309,0.322,1040,5,0.481,True,370
+fraud_Bogisich-Weimann,1943,6,0.309,0.322,949,0,0.0,True,371
+fraud_Douglas-White,1630,5,0.307,0.322,786,0,0.0,True,372
+fraud_Berge LLC,2258,7,0.31,0.321,1109,2,0.18,True,373
+fraud_Bode-Schuster,1952,6,0.307,0.321,954,2,0.21,True,374
+fraud_Fritsch LLC,704,2,0.284,0.321,349,1,0.287,True,375
+fraud_Swift PLC,1956,6,0.307,0.32,960,1,0.104,True,376
+fraud_Wisozk and Sons,1329,4,0.301,0.32,690,3,0.435,True,377
+"fraud_Pouros, Walker and Spencer",1953,6,0.307,0.32,986,1,0.101,True,378
+fraud_Block Group,1332,4,0.3,0.32,701,0,0.0,True,379
+"fraud_Koss, Hansen and Lueilwitz",1971,6,0.304,0.318,1042,2,0.192,True,380
+"fraud_Terry, Johns and Bins",1341,4,0.298,0.318,713,2,0.281,True,381
+"fraud_Yost, Schamberger and Windler",1969,6,0.305,0.318,955,0,0.0,True,382
+fraud_Kling Inc,2293,7,0.305,0.317,1154,3,0.26,True,383
+fraud_Schoen Ltd,1989,6,0.302,0.315,965,0,0.0,True,384
+fraud_Hyatt-Blick,723,2,0.277,0.313,374,1,0.267,True,385
+fraud_Trantow PLC,731,2,0.274,0.31,404,0,0.0,True,386
+fraud_Torp-Lemke,1379,4,0.29,0.31,692,1,0.145,True,387
+fraud_Pfeffer LLC,735,2,0.272,0.309,394,0,0.0,True,388
+fraud_Cummings Group,739,2,0.271,0.307,370,0,0.0,True,389
+"fraud_Swaniawski, Bahringer and Ledner",741,2,0.27,0.307,394,0,0.0,True,390
+fraud_Corwin-Romaguera,739,2,0.271,0.307,356,2,0.562,True,391
+fraud_Rempel PLC,746,2,0.268,0.305,394,1,0.254,True,392
+fraud_Smith-Stokes,1407,4,0.284,0.304,659,1,0.152,True,393
+fraud_Smitham-Boehm,749,2,0.267,0.304,366,0,0.0,True,394
+"fraud_Windler, Goodwin and Kovacek",2070,6,0.29,0.303,1055,2,0.19,True,395
+fraud_Botsford PLC,2088,6,0.287,0.301,1002,2,0.2,True,396
+"fraud_Moore, Williamson and Emmerich",2089,6,0.287,0.3,1032,0,0.0,True,397
+fraud_Reilly and Sons,1424,4,0.281,0.3,757,2,0.264,True,398
+fraud_Runolfsson and Sons,765,2,0.261,0.298,387,1,0.258,True,399
+fraud_Renner Ltd,2123,6,0.283,0.296,1075,2,0.186,True,400
+fraud_Rowe-Vandervort,776,2,0.258,0.294,407,1,0.246,True,401
+"fraud_Ledner, Hartmann and Feest",1459,4,0.274,0.294,730,3,0.411,True,402
+fraud_Kutch Group,777,2,0.257,0.294,375,1,0.267,True,403
+fraud_Abernathy and Sons,1481,4,0.27,0.29,762,0,0.0,True,404
+"fraud_Zieme, Bode and Dooley",2166,6,0.277,0.29,1160,2,0.172,True,405
+fraud_Wilkinson LLC,1477,4,0.271,0.29,834,0,0.0,True,406
+fraud_Schimmel-Olson,1859,5,0.269,0.285,961,2,0.208,True,407
+fraud_Torp-Labadie,2211,6,0.271,0.285,1127,3,0.266,True,408
+fraud_Hirthe-Beier,1520,4,0.263,0.283,734,0,0.0,True,409
+fraud_Schmeler-Howe,1529,4,0.262,0.281,770,1,0.13,True,410
+"fraud_Feil, Hilpert and Koss",1537,4,0.26,0.28,795,1,0.126,True,411
+fraud_Bartoletti and Sons,1539,4,0.26,0.279,810,1,0.123,True,412
+fraud_Homenick LLC,1542,4,0.259,0.279,787,4,0.508,True,413
+fraud_Morissette-Schaefer,1540,4,0.26,0.279,806,1,0.124,True,414
+fraud_Haag-Blanda,1547,4,0.259,0.278,783,1,0.128,True,415
+"fraud_Schneider, Hayes and Nikolaus",1552,4,0.258,0.277,783,3,0.383,True,416
+fraud_Parker-Kunde,1553,4,0.258,0.277,775,1,0.129,True,417
+fraud_Howe PLC,1556,4,0.257,0.276,766,2,0.261,True,418
+"fraud_Konopelski, Schneider and Hartmann",1561,4,0.256,0.276,695,2,0.288,True,419
+fraud_Thiel-Thiel,1567,4,0.255,0.275,875,0,0.0,True,420
+"fraud_Larkin, Stracke and Greenfelder",1568,4,0.255,0.274,766,1,0.131,True,421
+fraud_Weimann-Lockman,1941,5,0.258,0.273,995,1,0.101,True,422
+fraud_Kilback Group,1576,4,0.254,0.273,766,0,0.0,True,423
+fraud_Gottlieb-Hansen,1580,4,0.253,0.272,777,3,0.386,True,424
+fraud_Lind-Buckridge,1592,4,0.251,0.271,747,1,0.134,True,425
+fraud_Hilpert-Conroy,1962,5,0.255,0.271,1053,5,0.475,True,426
+fraud_Padberg-Rogahn,1591,4,0.251,0.271,794,0,0.0,True,427
+"fraud_Runolfsdottir, Mueller and Hand",1592,4,0.251,0.271,839,0,0.0,True,428
+"fraud_Welch, Rath and Koepp",1595,4,0.251,0.27,838,1,0.119,True,429
+fraud_Frami Group,1603,4,0.25,0.269,822,1,0.122,True,430
+fraud_Dibbert and Sons,1611,4,0.248,0.268,831,1,0.12,True,431
+fraud_Kling-Ernser,1610,4,0.248,0.268,792,0,0.0,True,432
+"fraud_Fadel, Mertz and Rippin",1607,4,0.249,0.268,798,0,0.0,True,433
+fraud_Brown-Greenholt,1609,4,0.249,0.268,836,1,0.12,True,434
+fraud_Erdman-Ebert,1612,4,0.248,0.267,736,2,0.272,True,435
+fraud_Champlin and Sons,1995,5,0.251,0.266,999,0,0.0,True,436
+fraud_Bauch-Blanda,1623,4,0.246,0.266,773,1,0.129,True,437
+"fraud_Turcotte, McKenzie and Koss",1626,4,0.246,0.265,815,0,0.0,True,438
+fraud_Grimes LLC,1637,4,0.244,0.264,803,0,0.0,True,439
+fraud_Morissette LLC,1632,4,0.245,0.264,764,2,0.262,True,440
+fraud_Botsford and Sons,2078,5,0.241,0.256,1099,3,0.273,True,441
+"fraud_Nienow, Ankunding and Collier",1300,3,0.231,0.256,680,2,0.294,True,442
+fraud_Gutmann-Upton,1301,3,0.231,0.255,664,5,0.753,True,443
+fraud_Skiles LLC,2092,5,0.239,0.254,1014,2,0.197,True,444
+"fraud_Bahringer, Bergnaum and Quitzon",2100,5,0.238,0.254,1071,4,0.373,True,445
+fraud_Roberts-Beahan,1312,3,0.229,0.253,678,1,0.147,True,446
+"fraud_Lehner, Reichert and Mills",1313,3,0.228,0.253,742,3,0.404,True,447
+"fraud_Kling, Howe and Schneider",2121,5,0.236,0.251,1007,2,0.199,True,448
+fraud_Bruen-Yost,1333,3,0.225,0.25,715,4,0.559,True,449
+fraud_Simonis-Prohaska,1343,3,0.223,0.248,656,0,0.0,True,450
+fraud_Terry Ltd,2162,5,0.231,0.247,1012,2,0.198,True,451
+fraud_Maggio-Fahey,1352,3,0.222,0.246,706,1,0.142,True,452
+fraud_McDermott-Rice,1359,3,0.221,0.245,704,1,0.142,True,453
+fraud_Sporer Inc,2182,5,0.229,0.244,1126,2,0.178,True,454
+fraud_Greenholt Ltd,1404,3,0.214,0.238,719,0,0.0,True,455
+"fraud_Dare, Casper and Bartoletti",1827,4,0.219,0.238,975,4,0.41,True,456
+fraud_Williamson LLC,1423,3,0.211,0.235,670,1,0.149,True,457
+fraud_Dare-Gibson,1428,3,0.21,0.234,690,1,0.145,True,458
+fraud_Kertzmann LLC,1433,3,0.209,0.233,724,0,0.0,True,459
+"fraud_Roberts, Daniel and Macejkovic",1871,4,0.214,0.232,967,2,0.207,True,460
+fraud_Waelchi-Wolf,1879,4,0.213,0.231,932,0,0.0,True,461
+fraud_Schoen-Quigley,1888,4,0.212,0.23,993,2,0.201,True,462
+"fraud_Lowe, Dietrich and Erdman",1893,4,0.211,0.23,977,1,0.102,True,463
+fraud_Bahringer Group,1466,3,0.205,0.228,713,0,0.0,True,464
+"fraud_Dare, Fritsch and Zboncak",1470,3,0.204,0.228,683,2,0.293,True,465
+fraud_Gottlieb Group,1909,4,0.21,0.228,983,1,0.102,True,466
+fraud_Schaefer Ltd,1921,4,0.208,0.227,1010,2,0.198,True,467
+"fraud_Conroy, Balistreri and Gorczany",1479,3,0.203,0.227,733,2,0.273,True,468
+fraud_Beer-Jast,1938,4,0.206,0.225,1013,3,0.296,True,469
+"fraud_Lang, Towne and Schuppe",1931,4,0.207,0.225,948,0,0.0,True,470
+"fraud_Turner, Ziemann and Lehner",1506,3,0.199,0.223,775,2,0.258,True,471
+fraud_Barton LLC,1953,4,0.205,0.223,963,1,0.104,True,472
+fraud_Monahan-Morar,1515,3,0.198,0.222,742,1,0.135,True,473
+fraud_Nader-Maggio,1518,3,0.198,0.221,755,1,0.132,True,474
+"fraud_Haley, Batz and Auer",1518,3,0.198,0.221,747,1,0.134,True,475
+fraud_Baumbach Ltd,1518,3,0.198,0.221,800,2,0.25,True,476
+fraud_Kub PLC,1527,3,0.196,0.22,779,0,0.0,True,477
+"fraud_Schroeder, Hauck and Treutel",1536,3,0.195,0.219,800,2,0.25,True,478
+fraud_O'Hara-Wilderman,1533,3,0.196,0.219,811,1,0.123,True,479
+fraud_Runte-Mohr,1533,3,0.196,0.219,858,1,0.117,True,480
+fraud_Dickinson Ltd,2906,6,0.206,0.219,1519,1,0.066,True,481
+fraud_Waters-Cruickshank,1541,3,0.195,0.218,724,1,0.138,True,482
+fraud_Marvin-Lind,1540,3,0.195,0.218,770,2,0.26,True,483
+fraud_Rolfson-Kunde,1538,3,0.195,0.218,757,2,0.264,True,484
+fraud_Kutch-Ferry,2003,4,0.2,0.218,1036,2,0.193,True,485
+fraud_Klein Group,1541,3,0.195,0.218,836,1,0.12,True,486
+"fraud_Witting, Beer and Ernser",2013,4,0.199,0.217,1078,1,0.093,True,487
+fraud_Abbott-Rogahn,1557,3,0.193,0.216,803,1,0.125,True,488
+fraud_Kozey-Kuhlman,1559,3,0.192,0.216,770,2,0.26,True,489
+fraud_Labadie LLC,1561,3,0.192,0.215,773,0,0.0,True,490
+"fraud_Effertz, Welch and Schowalter",1573,3,0.191,0.214,787,3,0.381,True,491
+fraud_O'Connell-Ullrich,2043,4,0.196,0.214,1056,0,0.0,True,492
+fraud_Auer LLC,1580,3,0.19,0.213,838,2,0.239,True,493
+"fraud_Hoppe, Harris and Bednar",1580,3,0.19,0.213,797,1,0.125,True,494
+fraud_Ernser-Lynch,1577,3,0.19,0.213,764,1,0.131,True,495
+"fraud_McCullough, Hudson and Schuster",1577,3,0.19,0.213,746,0,0.0,True,496
+fraud_Upton PLC,1583,3,0.19,0.213,808,1,0.124,True,497
+fraud_Streich Ltd,2061,4,0.194,0.212,1064,0,0.0,True,498
+"fraud_Nienow, Barrows and Romaguera",1584,3,0.189,0.212,824,1,0.121,True,499
+fraud_Zboncak Ltd,1599,3,0.188,0.211,809,2,0.247,True,500
+fraud_Lynch-Wisozk,2075,4,0.193,0.21,1086,3,0.276,True,501
+fraud_Padberg-Sauer,2075,4,0.193,0.21,1008,0,0.0,True,502
+"fraud_Reinger, Weissnat and Strosin",1602,3,0.187,0.21,773,0,0.0,True,503
+fraud_Ernser-Feest,2078,4,0.192,0.21,1064,1,0.094,True,504
+fraud_Kutch-Wilderman,2090,4,0.191,0.209,1061,1,0.094,True,505
+fraud_Reichel Inc,1619,3,0.185,0.208,819,3,0.366,True,506
+fraud_Treutel-King,661,1,0.151,0.207,323,0,0.0,True,507
+"fraud_Wuckert, Wintheiser and Friesen",2109,4,0.19,0.207,1028,3,0.292,True,508
+fraud_Little-Gleichner,670,1,0.149,0.205,348,2,0.575,True,509
+"fraud_McDermott, Osinski and Morar",2149,4,0.186,0.204,1032,2,0.194,True,510
+fraud_Jerde-Hermann,681,1,0.147,0.202,312,1,0.321,True,511
+"fraud_Kunze, Larkin and Mayert",686,1,0.146,0.201,351,0,0.0,True,512
+fraud_Turner LLC,690,1,0.145,0.2,342,0,0.0,True,513
+fraud_Lynch-Mohr,693,1,0.144,0.199,359,1,0.279,True,514
+fraud_Hackett Group,693,1,0.144,0.199,382,0,0.0,True,515
+"fraud_Reichel, Bradtke and Blanda",698,1,0.143,0.198,389,0,0.0,True,516
+fraud_Bahringer-Larson,700,1,0.143,0.197,411,1,0.243,True,517
+fraud_Tillman LLC,709,1,0.141,0.195,352,1,0.284,True,518
+"fraud_Hartmann, Rowe and Hermann",717,1,0.139,0.193,365,1,0.274,True,519
+fraud_Thiel Ltd,724,1,0.138,0.191,357,1,0.28,True,520
+fraud_Bednar Inc,724,1,0.138,0.191,355,2,0.563,True,521
+fraud_Ortiz Group,736,1,0.136,0.189,394,0,0.0,True,522
+fraud_Nolan-Williamson,1826,3,0.164,0.186,968,3,0.31,True,523
+fraud_Eichmann-Russel,1288,2,0.155,0.186,671,2,0.298,True,524
+fraud_Hintz-Bruen,756,1,0.132,0.184,409,2,0.489,True,525
+fraud_Breitenberg-Hermiston,1849,3,0.162,0.184,973,1,0.103,True,526
+"fraud_Harris, Gusikowski and Heaney",756,1,0.132,0.184,397,3,0.756,True,527
+fraud_Wilkinson PLC,1846,3,0.163,0.184,938,0,0.0,True,528
+fraud_Skiles-Ankunding,760,1,0.132,0.183,386,1,0.259,True,529
+fraud_Morar Inc,764,1,0.131,0.183,380,0,0.0,True,530
+"fraud_Stokes, Christiansen and Sipes",763,1,0.131,0.183,418,1,0.239,True,531
+"fraud_Boehm, Block and Jakubowski",1315,2,0.152,0.182,647,1,0.155,True,532
+fraud_Turcotte-Halvorson,1324,2,0.151,0.181,703,1,0.142,True,533
+fraud_Smitham-Schiller,772,1,0.13,0.181,392,1,0.255,True,534
+fraud_Dicki Ltd,782,1,0.128,0.179,407,1,0.246,True,535
+"fraud_Metz, Russel and Metz",1894,3,0.158,0.179,949,1,0.105,True,536
+fraud_Gleason and Sons,1894,3,0.158,0.179,976,1,0.102,True,537
+"fraud_Weber, Thiel and Hammes",1898,3,0.158,0.179,951,1,0.105,True,538
+fraud_Crona and Sons,1914,3,0.157,0.178,973,1,0.103,True,539
+fraud_Kemmer-Reinger,787,1,0.127,0.178,382,0,0.0,True,540
+fraud_Pacocha-Weissnat,1933,3,0.155,0.176,982,1,0.102,True,541
+fraud_McGlynn-Jaskolski,1361,2,0.147,0.176,666,2,0.3,True,542
+"fraud_Tromp, Kerluke and Glover",802,1,0.125,0.175,378,1,0.265,True,543
+fraud_McCullough LLC,1370,2,0.146,0.175,721,1,0.139,True,544
+"fraud_Hermiston, Pacocha and Smith",1374,2,0.146,0.175,722,0,0.0,True,545
+fraud_Wuckert-Goldner,1974,3,0.152,0.173,1087,0,0.0,True,546
+fraud_Hoppe-Parisian,1981,3,0.151,0.172,1006,3,0.298,True,547
+"fraud_Wiza, Schaden and Stark",1403,2,0.143,0.172,654,0,0.0,True,548
+fraud_Stamm-Rodriguez,1400,2,0.143,0.172,709,3,0.423,True,549
+fraud_Howe Ltd,1405,2,0.142,0.171,725,2,0.276,True,550
+fraud_Ziemann-Waters,1407,2,0.142,0.171,743,4,0.538,True,551
+fraud_Little Ltd,1993,3,0.151,0.171,951,4,0.421,True,552
+"fraud_Klocko, Runolfsdottir and Breitenberg",1419,2,0.141,0.17,721,1,0.139,True,553
+fraud_Thompson-Gleason,1417,2,0.141,0.17,748,3,0.401,True,554
+fraud_Carroll PLC,1439,2,0.139,0.168,743,1,0.135,True,555
+fraud_Flatley Group,1438,2,0.139,0.168,679,2,0.295,True,556
+"fraud_Hintz, Bauch and Smith",1435,2,0.139,0.168,754,1,0.133,True,557
+fraud_Graham and Sons,1439,2,0.139,0.168,742,0,0.0,True,558
+fraud_Fritsch and Sons,1445,2,0.138,0.167,737,0,0.0,True,559
+fraud_Shields-Wunsch,1444,2,0.139,0.167,796,3,0.377,True,560
+"fraud_Cronin, Kshlerin and Weber",1447,2,0.138,0.167,735,1,0.136,True,561
+fraud_Erdman-Durgan,1448,2,0.138,0.167,684,0,0.0,True,562
+"fraud_Swaniawski, Nitzsche and Welch",1453,2,0.138,0.166,755,1,0.132,True,563
+fraud_Berge-Ullrich,2062,3,0.145,0.165,1027,2,0.195,True,564
+fraud_Reilly LLC,2065,3,0.145,0.165,987,0,0.0,True,565
+"fraud_Bahringer, Osinski and Block",1467,2,0.136,0.165,848,4,0.472,True,566
+fraud_Romaguera Ltd,1463,2,0.137,0.165,717,1,0.139,True,567
+"fraud_Medhurst, Cartwright and Ebert",1470,2,0.136,0.164,797,1,0.125,True,568
+fraud_Friesen Ltd,1470,2,0.136,0.164,738,1,0.136,True,569
+"fraud_Torp, Muller and Borer",1475,2,0.136,0.164,726,0,0.0,True,570
+fraud_Kulas Group,1481,2,0.135,0.163,732,0,0.0,True,571
+fraud_Zboncak LLC,1480,2,0.135,0.163,820,1,0.122,True,572
+fraud_Friesen-Ortiz,1477,2,0.135,0.163,815,1,0.123,True,573
+"fraud_Hills, Hegmann and Schaefer",1487,2,0.134,0.162,736,1,0.136,True,574
+"fraud_Schiller, Blanda and Johnson",2117,3,0.142,0.161,1066,6,0.563,True,575
+"fraud_Lubowitz, Terry and Stracke",1506,2,0.133,0.161,756,0,0.0,True,576
+"fraud_O'Connell, Botsford and Hand",2119,3,0.142,0.161,1059,0,0.0,True,577
+fraud_Schuppe-Schuppe,1510,2,0.132,0.16,805,2,0.248,True,578
+fraud_Conroy-Emard,1507,2,0.133,0.16,781,1,0.128,True,579
+fraud_Champlin-Casper,2131,3,0.141,0.16,1006,1,0.099,True,580
+fraud_O'Keefe-Wisoky,1510,2,0.132,0.16,769,2,0.26,True,581
+"fraud_Brown, Homenick and Lesch",1516,2,0.132,0.16,715,0,0.0,True,582
+"fraud_Schoen, Nienow and Bauch",1521,2,0.131,0.159,788,2,0.254,True,583
+fraud_Kilback and Sons,1523,2,0.131,0.159,822,2,0.243,True,584
+fraud_Zulauf LLC,1520,2,0.132,0.159,822,2,0.243,True,585
+fraud_Connelly-Carter,2151,3,0.139,0.159,1032,1,0.097,True,586
+fraud_Kirlin and Sons,1535,2,0.13,0.158,736,3,0.408,True,587
+fraud_Pollich LLC,2164,3,0.139,0.158,1025,0,0.0,True,588
+"fraud_Hyatt, Russel and Gleichner",1529,2,0.131,0.158,742,2,0.27,True,589
+fraud_Johns-Hoeger,1538,2,0.13,0.157,848,1,0.118,True,590
+"fraud_Roberts, Ryan and Smith",1540,2,0.13,0.157,760,3,0.395,True,591
+fraud_White and Sons,2173,3,0.138,0.157,1064,1,0.094,True,592
+"fraud_Mueller, Gerhold and Mueller",1543,2,0.13,0.157,755,1,0.132,True,593
+"fraud_Berge, Kautzer and Harris",1554,2,0.129,0.156,840,1,0.119,True,594
+fraud_Bernhard-Lesch,1553,2,0.129,0.156,818,1,0.122,True,595
+fraud_Jast and Sons,1548,2,0.129,0.156,744,0,0.0,True,596
+fraud_Weber and Sons,1559,2,0.128,0.155,766,0,0.0,True,597
+fraud_Bechtelar-Rippin,1558,2,0.128,0.155,747,1,0.134,True,598
+fraud_Wilkinson Ltd,1569,2,0.127,0.154,817,5,0.612,True,599
+fraud_Will Ltd,1571,2,0.127,0.154,774,2,0.258,True,600
+fraud_Heaney-Marquardt,1579,2,0.127,0.154,822,4,0.487,True,601
+"fraud_Armstrong, Walter and Gottlieb",1588,2,0.126,0.153,766,1,0.131,True,602
+fraud_Daugherty-Thompson,1589,2,0.126,0.153,762,2,0.262,True,603
+fraud_Schulist Ltd,1583,2,0.126,0.153,796,1,0.126,True,604
+"fraud_Becker, Harris and Harvey",1601,2,0.125,0.152,855,0,0.0,True,605
+fraud_Johns Inc,1606,2,0.125,0.151,775,0,0.0,True,606
+"fraud_Koss, McLaughlin and Mayer",1605,2,0.125,0.151,737,2,0.271,True,607
+fraud_Volkman PLC,1621,2,0.123,0.15,803,0,0.0,True,608
+fraud_Beier LLC,1629,2,0.123,0.149,787,1,0.127,True,609
+"fraud_Hermiston, Russel and Price",1683,2,0.119,0.145,790,1,0.127,True,610
+fraud_Bednar PLC,1844,2,0.108,0.133,942,2,0.212,True,611
+fraud_Rau-Grant,1919,2,0.104,0.128,996,1,0.1,True,612
+fraud_Bode-Rempel,1911,2,0.105,0.128,1025,0,0.0,True,613
+fraud_Goyette-Gerhold,1952,2,0.102,0.126,1019,0,0.0,True,614
+"fraud_Durgan, Gislason and Spencer",1995,2,0.1,0.123,1033,1,0.097,True,615
+fraud_Bernier and Sons,2011,2,0.099,0.122,951,2,0.21,True,616
+"fraud_Hettinger, McCullough and Fay",2051,2,0.098,0.12,1061,1,0.094,True,617
+fraud_Gerhold LLC,2041,2,0.098,0.12,1020,0,0.0,True,618
+"fraud_Cole, Hills and Jewess",2055,2,0.097,0.12,1082,2,0.185,True,619
+fraud_Gaylord-Powlowski,2073,2,0.096,0.119,1078,4,0.371,True,620
+fraud_Jakubowski Inc,2075,2,0.096,0.119,1072,1,0.093,True,621
+fraud_Stark-Koss,2093,2,0.096,0.118,1054,1,0.095,True,622
+fraud_Collier LLC,2102,2,0.095,0.117,1044,1,0.096,True,623
+"fraud_Gutmann, McLaughlin and Wiza",2116,2,0.095,0.116,1040,0,0.0,True,624
+"fraud_Denesik, Powlowski and Pouros",2164,2,0.092,0.114,1062,0,0.0,True,625
+fraud_Quitzon-Goyette,2152,2,0.093,0.114,1060,1,0.094,True,626
+fraud_Medhurst Inc,2156,2,0.093,0.114,1044,0,0.0,True,627
+fraud_Schmeler Inc,1340,1,0.075,0.11,702,0,0.0,True,628
+fraud_Herzog Ltd,1406,1,0.071,0.105,646,1,0.155,True,629
+"fraud_Turcotte, Batz and Buckridge",1398,1,0.072,0.105,705,1,0.142,True,630
+fraud_Heller PLC,1409,1,0.071,0.105,709,1,0.141,True,631
+fraud_Fadel-Hilpert,1419,1,0.07,0.104,725,1,0.138,True,632
+"fraud_Mante, Luettgen and Hackett",1441,1,0.069,0.102,771,1,0.13,True,633
+fraud_Emmerich-Rau,1467,1,0.068,0.101,756,3,0.397,True,634
+fraud_Hamill-D'Amore,1468,1,0.068,0.101,735,2,0.272,True,635
+fraud_Kub-Heaney,1455,1,0.069,0.101,758,0,0.0,True,636
+fraud_Adams-Barrows,1480,1,0.068,0.1,789,3,0.38,True,637
+fraud_Rippin-VonRueden,1491,1,0.067,0.099,723,0,0.0,True,638
+fraud_Erdman-Schaden,1498,1,0.067,0.099,786,4,0.509,True,639
+fraud_Feil-Morar,1486,1,0.067,0.099,728,1,0.137,True,640
+fraud_Dietrich-Fadel,1488,1,0.067,0.099,743,0,0.0,True,641
+"fraud_Kihn, Brakus and Goyette",1534,1,0.065,0.097,817,1,0.122,True,642
+"fraud_Schumm, McLaughlin and Carter",1519,1,0.066,0.097,794,0,0.0,True,643
+fraud_Jakubowski Group,1531,1,0.065,0.097,774,0,0.0,True,644
+"fraud_Zemlak, Tillman and Cremin",1523,1,0.066,0.097,734,1,0.136,True,645
+fraud_Deckow-Dare,1546,1,0.065,0.096,783,0,0.0,True,646
+fraud_Kihn-Fritsch,1552,1,0.064,0.096,833,1,0.12,True,647
+"fraud_Lesch, D'Amore and Brown",1539,1,0.065,0.096,810,0,0.0,True,648
+"fraud_Lakin, Ferry and Beatty",1538,1,0.065,0.096,813,2,0.246,True,649
+"fraud_Hagenes, Kohler and Hoppe",1546,1,0.065,0.096,785,2,0.255,True,650
+"fraud_Langosh, Wintheiser and Hyatt",1541,1,0.065,0.096,781,2,0.256,True,651
+fraud_Cummerata-Hilpert,1568,1,0.064,0.095,758,1,0.132,True,652
+fraud_Kuphal-Toy,1567,1,0.064,0.095,789,0,0.0,True,653
+fraud_Leannon-Ward,1557,1,0.064,0.095,820,2,0.244,True,654
+fraud_Stiedemann Ltd,1568,1,0.064,0.095,739,1,0.135,True,655
+fraud_Bins-Tillman,1643,1,0.061,0.091,775,2,0.258,True,656
+"fraud_Schaefer, Fay and Hilll",1630,1,0.061,0.091,749,0,0.0,True,657
+fraud_Rau-Robel,1881,1,0.053,0.08,1043,3,0.288,True,658
+fraud_Windler LLC,1862,1,0.054,0.08,973,0,0.0,True,659
+fraud_Cartwright PLC,1905,1,0.052,0.079,976,1,0.102,True,660
+"fraud_Hauck, Dietrich and Funk",1914,1,0.052,0.078,959,1,0.104,True,661
+fraud_Lubowitz-Walter,1921,1,0.052,0.078,952,2,0.21,True,662
+fraud_Reichert-Weissnat,638,0,0.0,0.078,370,0,0.0,True,663
+fraud_Berge-Hills,1975,1,0.051,0.076,1033,1,0.097,True,664
+"fraud_Hodkiewicz, Prohaska and Paucek",668,0,0.0,0.075,345,0,0.0,True,665
+"fraud_Ritchie, Bradtke and Stiedemann",682,0,0.0,0.074,304,0,0.0,True,666
+fraud_Schmidt-Larkin,2030,1,0.049,0.074,1042,1,0.096,True,667
+"fraud_Kohler, Lindgren and Koelpin",695,0,0.0,0.073,335,0,0.0,True,668
+"fraud_Crist, Jakubowski and Littel",2068,1,0.048,0.073,1080,1,0.093,True,669
+"fraud_Schroeder, Wolff and Hermiston",692,0,0.0,0.073,342,2,0.585,True,670
+"fraud_Prosacco, Kreiger and Kovacek",2058,1,0.049,0.073,1014,0,0.0,True,671
+fraud_Romaguera and Sons,705,0,0.0,0.072,334,1,0.299,True,672
+fraud_Beier and Sons,2083,1,0.048,0.072,1019,3,0.294,True,673
+fraud_Johnston-Casper,702,0,0.0,0.072,370,1,0.27,True,674
+"fraud_McLaughlin, Armstrong and Koepp",711,0,0.0,0.071,340,1,0.294,True,675
+"fraud_Larson, Quitzon and Spencer",715,0,0.0,0.071,334,3,0.898,True,676
+fraud_Eichmann-Kilback,2166,1,0.046,0.07,1062,2,0.188,True,677
+"fraud_O'Reilly, Mohr and Purdy",2155,1,0.046,0.07,1042,3,0.288,True,678
+fraud_Hills-Olson,743,0,0.0,0.069,376,1,0.266,True,679
+fraud_Funk Group,754,0,0.0,0.068,388,2,0.515,True,680
+fraud_Paucek-Wiza,757,0,0.0,0.067,389,0,0.0,True,681
+fraud_Wiegand-Lowe,765,0,0.0,0.067,391,0,0.0,True,682
+fraud_Dach-Borer,811,0,0.0,0.063,337,1,0.297,True,683
+fraud_Roob-Okuneva,1408,0,0.0,0.038,752,2,0.266,True,684
+fraud_Schroeder Group,1408,0,0.0,0.038,745,0,0.0,True,685
+fraud_Torphy-Kertzmann,1415,0,0.0,0.038,705,1,0.142,True,686
+fraud_Kihn-Schuster,1484,0,0.0,0.036,817,0,0.0,True,687
+fraud_Fadel Inc,1504,0,0.0,0.036,762,2,0.262,True,688
+fraud_Connelly PLC,1572,0,0.0,0.035,812,2,0.246,True,689
+fraud_McKenzie-Huels,1561,0,0.0,0.035,777,0,0.0,True,690
+fraud_Osinski Inc,1541,0,0.0,0.035,807,3,0.372,True,691
+"fraud_Parker, Nolan and Trantow",1691,0,0.0,0.032,811,1,0.123,True,692
+fraud_Gulgowski LLC,2125,0,0.0,0.026,1071,0,0.0,True,693

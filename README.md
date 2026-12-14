@@ -7,11 +7,10 @@ approve/decline field, so every authorization decision is one this project simul
 rule or a model score. A legitimate transaction that gets declined is a false decline; a fraud that
 gets approved is a missed fraud.
 
-Phase 5 is complete: 1,852,394 transactions loaded and checked, five segment findings, a rule
-baseline, two leakage-safe models, a cost-based threshold with a sensitivity table, a segment
-benchmark, a dashboard that opens offline, a one-page memo in
-[`output/memo.md`](output/memo.md), and one command that rebuilds everything. Phase 6, the star
-upgrades, is next.
+Phase 6 is complete: drift monitoring, a false-decline burden review, reason codes, decision replay,
+an interactive offline dashboard and a merchant-encoding test now sit beside the earlier study. The
+full pipeline still loads and checks 1,852,394 transactions, fits two leakage-safe models, chooses a
+cost-based threshold, benchmarks segments and rebuilds every table, figure and memo from one command.
 
 ## The question
 
@@ -416,6 +415,46 @@ built from the tree structure and its credits are checked to add up to the raw s
 reason is written. A reason code explains this model on this file. It is not a causal claim and not
 an adverse-action notice.
 
+### Merchant identity
+
+Phase 1 left one question open: does the `merchant` field carry anything once `category` is in the
+model? Merchant has 693 values, and every name begins with `fraud_`, which is a generator
+artifact rather than a useful business attribute. A raw merchant identifier would also let the model
+memorize the test merchants, so the field was tested as a smoothed target encoding and never as a
+category.
+
+The encoding is time-aware in three places. A fit row sees only earlier fit rows. A validation row
+sees the whole fit block. A test row sees fit plus validation. No row sees its own label, and no test
+label enters a feature. A merchant with no history gets the book rate, and a merchant is pulled
+toward the book rate by 100 pseudo-rows, which matters for the thinnest names.
+
+The Phase 3 model was refit with and without the encoding, both scored on the validation block, and
+a bootstrap over cards puts an interval on the average-precision change.
+
+| Model | Validation AP | Test AP | ROC AUC, validation | ROC AUC, test |
+|---|---|---|---|---|
+| Phase 3 features | 0.7439 | 0.6504 | 0.9387 | 0.9282 |
+| Plus merchant rate | 0.6966 | 0.6699 | 0.9412 | 0.9392 |
+
+![Merchant encoded rate and average precision](output/figures/fig14_merchant.png)
+
+Validation average precision falls from 0.7439 to 0.6966. The bootstrap mean change is -0.0465 with
+an interval of -0.0927 to +0.0033, so the encoding does not clear the bar for adoption. Test average precision rises by 0.0195, which is
+the awkward part: the two blocks disagree. The choice is made on validation, so the feature stays
+out. A test gain cannot rescue a feature that lost on the block used to decide, and reading it as
+support would invert the protocol the rest of the project follows.
+
+The scatter shows why the feature is unreliable here. The encoded fit rate and the observed test rate
+have a correlation of 0.79, and the highest encoded merchant, fraud_Herman, Treutel and Dickens, falls
+from 2.41% on fit to 0.88% on test. A merchant effect that strong in one period and absent in the next
+is closer to the generator's assignment than to a stable merchant risk. A real book would need a
+merchant master, a longer history and a backfill check before this encoding earned a place.
+
+The memo and tables are [`output/merchant_memo.md`](output/merchant_memo.md),
+`merchant_summary.csv`, `merchant_bootstrap.csv`, `merchant_encoding.csv` and `merchant_decision.csv`.
+The negative result is reported as the result. It closes the Phase 1 question for this file: the
+category already carries the merchant signal the model can use.
+
 ## Method notes
 
 - The Kaggle files are split by date. The training file is cut again into fit (to 2020-03-31) and
@@ -494,11 +533,12 @@ an adverse-action notice.
 | `scripts/fairness.py` | False-decline burden by age, city size and state, with intervals |
 | `scripts/explain.py` | Permutation importance by reason family and reason codes for declines |
 | `scripts/replay.py` | Frozen policy records, decision replay and an append-only registry |
+| `scripts/merchant.py` | Time-aware merchant target encoding, block comparison and memo |
 | `scripts/dashboard.py` | Builds the self-contained HTML dashboard with live filters |
 | `dashboard/` | Generated dashboard and the Power BI data model notes |
-| `tests/` | 86 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation, replay and dashboard tests |
-| `output/` | Generated tables, thirteen figures, six memos and `headline_findings.csv` |
-| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, dashboard |
+| `tests/` | 91 pytest cases: schema, hashing, split dates, leakage, decision, model, threshold, benchmark, drift, fairness, explanation, replay, dashboard and merchant tests |
+| `output/` | Generated tables, fourteen figures, seven memos and `headline_findings.csv` |
+| `run_all.py` | One command: load, check, rules, features, models, threshold, report, benchmark, drift, fairness, explain, replay, merchant, dashboard |
 
 ## Reproduce
 
@@ -541,12 +581,19 @@ reloading. If a check returns rows, `run_all.py` stops before drawing a figure.
   global ranking would shift with the sample, and none of it is a causal account of fraud.
 - The path credit can be extreme because the model's raw scores are extreme, so a local reason
   reports its share of the row's movement and the percentage is more useful than the raw value.
+- The merchant list is synthetic and nearly every name starts with `fraud_`. The generator decides
+  which merchants see fraud, so the tested encoding partly measures the generator, not merchant
+  risk. Its rejection is a result on this file and would need a real merchant master to revisit.
 - The policy registry is a CSV committed with the output. It is append-only by convention, not by
   storage, and nothing prevents a hand edit. A real audit trail needs a write-once store.
 - Replay proves the decision layer is reproducible from the stored scores. It does not prove the
   model artefact is available or that a refit would land on the same scores.
 - The dashboard filters are a reading aid. They do not recompute a metric, and the fairness selector
   changes the table while the chart below stays on the combined policy.
+- The merchant rate is a target encoding built from earlier rows only, with a 100-row smoothing
+  prior. It is chosen on validation, where it loses, so it stays out of the model even though the
+  test block shows a gain. Switching blocks to keep a positive result is the failure the split
+  protocol exists to prevent.
 
 ## Roadmap
 
@@ -554,4 +601,4 @@ Phase 0 setup. Phase 1 segments (done). Phase 2 rule baseline (done). Phase 3 mo
 Phase 4 threshold and cost (done). Phase 5 segment benchmark and dashboard (done). Phase 6
 monitoring and controls (in progress): drift monitoring (done), fairness (done), reason codes
 (done), decision replay and versioning (done), interactive dashboard filters (done), merchant
-encoding remaining.
+encoding (done).

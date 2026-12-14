@@ -114,6 +114,16 @@ fairness view between the two policies and move its line, and step through drift
 hold their data as attributes, so the filters only hide and sort them. Every table is in the file
 before the script runs, and the file keeps its no-network rule.
 
+**Phase 6, merchant identity.** Phase 1 left one question open: does the merchant field add anything
+once category is in the model? Merchant is high-cardinality and the names look synthetic, so it was
+tested as a smoothed target encoding built from earlier rows only. The Phase 3 model was refit with
+and without it. Validation average precision falls from 0.7439 to 0.6966, with a bootstrap mean
+change of -0.0465 and a card-bootstrap interval of -0.0927 to +0.0033, so the feature stays out. Test average precision rises
+from 0.6504 to 0.6699, and that disagreement is the interesting part: taking the block that flatters
+the feature would invert the protocol every earlier choice followed. The encoded fit rate correlates
+0.79 with the observed test rate, and the strongest merchant falls from 2.41% on fit to 0.88% on
+test, which reads as the generator's assignment rather than a stable merchant effect.
+
 ## 5. What I would do next
 
 For a real issuer the first task is to join authorization outcomes and chargeback linkage to the
@@ -130,3 +140,5 @@ authentication rather than decline, and collect the attributes needed to test di
   answer to that.
 - No issuer decisions, no competitor data, no production deployment. All results are offline and
   on simulated transactions.
+- The merchant encoding is a negative result on a synthetic merchant list. A real book would need a
+  merchant master and a stable history before the question could be settled either way.

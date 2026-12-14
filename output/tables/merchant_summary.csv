@@ -1,0 +1,5 @@
+model,split,rows,fraud_rate_pct,average_precision,roc_auc
+base,validation,198982,0.584,0.7439,0.9387
+base,test,555719,0.386,0.6504,0.9282
+candidate,validation,198982,0.584,0.6966,0.9412
+candidate,test,555719,0.386,0.6699,0.9392

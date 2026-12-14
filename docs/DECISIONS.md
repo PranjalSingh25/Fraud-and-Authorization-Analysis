@@ -49,6 +49,9 @@ that changes a published number belongs here.
 | 42 | Filter the dashboard in the page with plain scripts instead of shipping a server or a second data file | The project already insists on one offline file. Rendering every row and letting the script hide and sort keeps the tables readable without JavaScript and avoids a fetch that would break the offline rule | Closed |
 | 43 | Put drift, fairness and replay on the dashboard as sections with their own controls | Phase 6 findings were only in memos. The same tables are now visible beside the benchmark, and the reader can change policy, dimension, line and month without rerunning a script | Closed |
 | 44 | Keep the fairness chart on the combined policy when the table selector changes | The chart is a single generated image of the headline policy. Making it follow the selector would need a second image for no new information, and the caption says which policy the image shows | Closed |
+| 45 | Test merchant identity as a smoothed target encoding built from earlier rows only, never as a raw category | Merchant has 693 values and a raw identifier would memorize test merchants. Expanding history on fit, fit on validation and fit plus validation on test keeps the label rule the split protocol expects, and a 100-row prior stops a thin merchant from carrying a zero or a hundred percent | Closed |
+| 46 | Keep the encoding out of the model when validation loses, even though test gains | Validation average precision falls 0.0473 on the point estimate (bootstrap mean -0.0465) with an interval of -0.0927 to +0.0033, while test rises 0.0195. The choice is made on validation. Switching blocks to keep a positive number would invert the rule every earlier phase followed, and the test gain would then be reported on a feature chosen after seeing it | Closed |
+| 47 | Report the merchant result as a negative finding and close the Phase 1 question | The encoded rate correlates 0.79 with the observed test rate and the top merchant falls from 2.41% to 0.88%, so the signal is not stable across periods. The generator assigns the merchant names and their fraud, which is a property of the file, so the negative result is the honest one | Closed |
 
 ## Open questions
 
@@ -87,9 +90,12 @@ that changes a published number belongs here.
   is the largest family on permutation (0.70 point AP drop, 31.2% of the positive drops), then
   merchant category at 26.0%. Amount is the first reason on 5,723 of the 8,230 declines. The path
   credits add up to the model's raw score, which is checked before any reason is written.
-- Is the `merchant` field informative beyond `category`? Deferred; it is high-cardinality and
-  would need target encoding with a time-aware scheme.
+- ~~Is the `merchant` field informative beyond `category`?~~ **Answered:** no on this file. A
+  time-aware smoothed encoding lowers validation average precision by 0.0473 (bootstrap mean
+  -0.0465, interval -0.0927 to +0.0033) and is left out. Test average precision rises, and the
+  disagreement is reported rather than used to reverse the choice.
 - Small states and rare categories: keep them in the benchmark with a minimum-size flag, or
   suppress them? Current choice is to keep and flag, so the dashboard does not hide thin cells.
-- Phase 6 has to decide how much of the dashboard becomes interactive filtering rather than static
-  tabs, and whether the drift and fairness checks get their own page.
+- ~~Phase 6 has to decide how much of the dashboard becomes interactive filtering rather than static
+  tabs, and whether the drift and fairness checks get their own page.~~ **Answered:** segment,
+  fairness and drift all filter in the page, and the checks have their own dashboard sections.

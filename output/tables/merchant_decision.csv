@@ -1,0 +1,2 @@
+decision,reason,validation_delta_ap,bootstrap_mean_ap,bootstrap_low,bootstrap_high,adopt_gain_ap
+keep it out of the model,"The validation change is -0.0473 against a +0.0020 bar, and the bootstrap mean is -0.0465 with an interval that includes zero.",-0.0473,-0.0465,-0.0927,0.0033,0.002

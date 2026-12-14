@@ -136,6 +136,17 @@ replay:
     - model_fixed_fdr
 
 # ---------------------------------------------------------------------------
+# Merchant target encoding (Phase 6). The merchant fraud rate is smoothed with
+# this many pseudo-rows at the book rate, and the encoding is adopted only if
+# average precision clears the bar with a bootstrap interval above zero.
+# ---------------------------------------------------------------------------
+merchant:
+  prior_strength: 100
+  min_rows: 200
+  adopt_gain_ap: 0.002
+  bootstrap_iterations: 200
+
+# ---------------------------------------------------------------------------
 # Modelling (Phase 3).
 # ---------------------------------------------------------------------------
 model:
